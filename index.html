@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мой Сад — СНТ Бишкек · v4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--forest:#1f472b;--forest-d:#163620;--sage:#7b9483;--sage-soft:#c9d8cd;--sage-bg:#eef2ee;--inner:#f3f6f3;--text:#1a2b1f;--muted:#647568;--border:#e1e8e2;--amber:#d9822b;--red:#c0392b;--blue:#2b6cb0;--purple:#9333ea;--shadow-card:0 10px 30px rgba(31,71,43,.07);--shadow-float:0 14px 36px rgba(31,71,43,.14);--font-serif:'Playfair Display',Georgia,serif;--font-sans:'Plus Jakarta Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--sage-bg);color:var(--text);font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:14px;padding:11px 14px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);outline:none;width:100%;transition:.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--forest);box-shadow:0 0 0 3px rgba(31,71,43,.1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--forest);color:#fff;padding:10px 20px;border-radius:9px;font-weight:600;font-size:13.5px;transition:.18s;box-shadow:0 4px 12px rgba(31,71,43,.18);text-decoration:none}
+.btn:hover{background:var(--forest-d);transform:translateY(-1px)}
+.btn.white{background:#fff;color:var(--forest);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn.white:hover{background:#f4f7f4}
+.btn.outline{background:transparent;color:var(--forest);border:1.5px solid var(--forest);box-shadow:none}
+.btn.sm{padding:7px 14px;font-size:12.5px;border-radius:8px}
+.btn.block{width:100%}
+.btn.danger{background:#b83a2d}.btn.danger:hover{background:#962d22}
+.btn.sec{background:var(--inner);color:var(--forest);box-shadow:none;border:1px solid var(--border)}
+.btn.sec:hover{background:var(--sage-soft)}
+.btn.amber{background:var(--amber);box-shadow:0 4px 12px rgba(217,130,43,.25)}
+.btn.amber:hover{background:#b46a22}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(120deg,rgba(31,71,43,.88) 0%,rgba(123,148,131,.72) 100%),url('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=1600&q=80') center/cover no-repeat}
+.login-split{display:grid;grid-template-columns:1.05fr .95fr;width:100%;max-width:960px;background:#fff;border-radius:26px;overflow:hidden;box-shadow:0 30px 80px rgba(15,35,20,.4)}
+.login-visual{position:relative;padding:40px;background:linear-gradient(180deg,rgba(31,71,43,.35),rgba(31,71,43,.82)),url('https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=900&q=80') center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.login-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-serif);font-size:22px;font-weight:700}
+.login-brand .leaf{width:36px;height:36px;border-radius:50%;background:#fff;color:var(--forest);display:flex;align-items:center;justify-content:center}
+.login-visual h2{font-family:var(--font-serif);font-size:34px;line-height:1.18;font-weight:600;margin-top:auto}
+.login-visual p{opacity:.85;margin-top:12px;font-size:14px;max-width:360px}
+.login-visual .pill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.16);padding:7px 14px;border-radius:30px;font-size:12px;margin-top:20px;backdrop-filter:blur(8px)}
+.login-form{padding:44px 42px;display:flex;flex-direction:column;justify-content:center}
+.login-form h3{font-family:var(--font-serif);font-size:28px;color:var(--forest);margin-bottom:6px}
+.login-form .sub{color:var(--muted);font-size:13.5px;margin-bottom:24px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--text);margin-bottom:6px}
+.creds-box{margin-top:22px;background:var(--inner);border-radius:14px;padding:16px;border:1px solid var(--border)}
+.creds-box .ct{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px}
+.creds-box .row{display:flex;justify-content:space-between;padding:4px 0;font-size:12.5px}
+.creds-box .row b{color:var(--forest);font-family:monospace}
+
+#app{display:none;min-height:100vh;background:var(--sage-bg)}
+.gn-header{position:sticky;top:0;z-index:1000;height:66px;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 28px;gap:14px}
+.gn-logo{display:flex;align-items:center;gap:9px;font-family:var(--font-serif);font-weight:700;font-size:20px;color:var(--forest);cursor:pointer}
+.gn-logo .leaf{width:32px;height:32px;border-radius:50%;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center}
+.gn-nav{display:flex;gap:2px;margin-left:14px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.gn-nav::-webkit-scrollbar{display:none}
+.gn-nav-item{padding:7px 11px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap;transition:.15s;position:relative}
+.gn-nav-item:hover{color:var(--forest);background:var(--inner)}
+.gn-nav-item.active{color:var(--forest);background:var(--sage-soft);font-weight:700}
+.gn-right{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.gn-user{display:flex;align-items:center;gap:9px;padding:5px 12px 5px 5px;border-radius:30px;background:var(--inner);border:1px solid var(--border)}
+.gn-avatar{width:32px;height:32px;border-radius:50%;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.gn-uname{font-size:12.5px;font-weight:700;line-height:1.1}
+.gn-urole{font-size:10.5px;color:var(--muted)}
+.gn-logout{width:36px;height:36px;border-radius:9px;background:var(--inner);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.15s}
+.gn-logout:hover{background:#fde8e6;color:var(--red);border-color:#f5c6c2}
+.gn-burger{display:none;width:38px;height:38px;border-radius:9px;background:var(--inner);align-items:center;justify-content:center}
+.gn-bell{width:36px;height:36px;border-radius:9px;background:var(--inner);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:.15s;cursor:pointer}
+.gn-bell:hover{background:var(--sage-soft);color:var(--forest)}
+.gn-bell .bell-badge{position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:10px;min-width:15px;text-align:center;border:2px solid #fff}
+
+.page-wrap{max-width:1280px;margin:0 auto;padding:28px 28px 60px}
+.page-header{margin-bottom:24px}
+.page-header .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--sage);margin-bottom:6px}
+.page-header h1{font-family:var(--font-serif);font-size:34px;color:var(--forest);font-weight:600;line-height:1.15}
+.page-header p{color:var(--muted);font-size:14.5px;margin-top:6px}
+
+.hero{position:relative;border-radius:24px;overflow:hidden;min-height:460px;display:flex;align-items:center;padding:46px 52px 90px;background:linear-gradient(95deg,rgba(42,66,51,.92) 0%,rgba(84,112,92,.78) 48%,rgba(123,148,131,.32) 100%),url('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=1600&q=80') center/cover no-repeat;color:#fff;box-shadow:var(--shadow-card)}
+.hero-content{max-width:540px;position:relative;z-index:2}
+.hero-eyebrow{font-size:11.5px;letter-spacing:1.6px;text-transform:uppercase;opacity:.82;margin-bottom:14px;font-weight:600}
+.hero h1{font-family:var(--font-serif);font-size:44px;line-height:1.12;font-weight:600;margin-bottom:16px}
+.hero p{font-size:14.5px;opacity:.88;line-height:1.65;margin-bottom:24px;max-width:430px}
+.hero-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hero-play{display:inline-flex;align-items:center;gap:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.hero-play .circle{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--forest);display:flex;align-items:center;justify-content:center}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;max-width:1100px;margin:-52px auto 0;padding:0 20px;position:relative;z-index:5}
+.hero-stat-card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:var(--shadow-float);display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.7)}
+.hero-stat-card .num{font-family:var(--font-serif);font-size:22px;font-weight:700;color:var(--forest);line-height:1.1}
+.hero-stat-card .lbl{font-size:11.5px;color:var(--muted);font-weight:500}
+
+.section{padding:54px 0 10px}
+.section-head{text-align:center;max-width:580px;margin:0 auto 28px}
+.section-head h2{font-family:var(--font-serif);font-size:30px;color:var(--forest);font-weight:600;margin-bottom:8px}
+.section-head p{color:var(--muted);font-size:13.5px}
+.pill-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:26px}
+.pill-tab{padding:7px 16px;border-radius:30px;background:#fff;border:1px solid var(--border);font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s}
+.pill-tab:hover{border-color:var(--forest);color:var(--forest)}
+.pill-tab.active{background:var(--forest);color:#fff;border-color:var(--forest)}
+
+.plants-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:20px}
+.plant-card{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow-card);transition:.22s;display:flex;flex-direction:column}
+.plant-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-float)}
+.plant-inner{background:var(--inner);border-radius:13px;height:165px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:14px;position:relative}
+.plant-inner img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.plant-card:hover .plant-inner img{transform:scale(1.06)}
+.heart-btn{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:var(--sage);box-shadow:0 2px 6px rgba(0,0,0,.1);cursor:pointer}
+.heart-btn.liked{color:#e04f5f}
+.plant-card h4{font-family:var(--font-serif);font-size:16.5px;color:var(--forest);font-weight:600;margin-bottom:2px}
+.plant-card .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.plant-card .status-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:8px}
+.plant-card .price{font-size:13px;font-weight:700;color:var(--forest)}
+.plant-card .price.debt{color:var(--red)}
+.plant-card .btn{padding:7px 14px;font-size:12px;border-radius:8px}
+
+.why-section{background:#fff;border-radius:24px;padding:48px 40px;box-shadow:var(--shadow-card);margin-top:44px}
+.why-layout{display:grid;grid-template-columns:1fr 300px 1fr;gap:34px;align-items:center;margin-top:28px}
+.why-center{height:320px;border-radius:20px;background:var(--inner);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 1px var(--border)}
+.why-center img{width:100%;height:100%;object-fit:cover}
+.why-col{display:flex;flex-direction:column;gap:26px}
+.why-item{display:flex;gap:14px;align-items:flex-start}
+.why-icon{width:38px;height:38px;border-radius:50%;background:var(--sage-bg);display:flex;align-items:center;justify-content:center;color:var(--forest);flex-shrink:0}
+.why-item h5{font-size:14.5px;font-weight:700;color:var(--forest);margin-bottom:4px}
+.why-item p{font-size:12.5px;color:var(--muted);line-height:1.55}
+
+.about-section{background:#fff;border-radius:24px;padding:48px 44px;margin-top:44px;box-shadow:var(--shadow-card)}
+.about-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:center}
+.about-visual{position:relative;border-radius:22px;overflow:hidden;height:400px}
+.about-visual img{width:100%;height:100%;object-fit:cover}
+.about-badge{position:absolute;bottom:16px;left:16px;background:#fff;padding:9px 18px;border-radius:20px;font-weight:700;font-size:12.5px;color:var(--forest);box-shadow:var(--shadow-float)}
+.about-info .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--sage);margin-bottom:8px}
+.about-info h2{font-family:var(--font-serif);font-size:32px;color:var(--forest);font-weight:600;line-height:1.15;margin-bottom:14px}
+.about-info > p{color:var(--muted);font-size:14.5px;line-height:1.7;margin-bottom:20px}
+.about-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.about-features div{font-size:13px;color:var(--text);font-weight:500;padding:4px 0;display:flex;align-items:flex-start;gap:8px}
+.about-features .chk{color:var(--forest);font-weight:700;flex-shrink:0}
+.about-stats{display:flex;gap:28px;padding-top:20px;border-top:1px solid var(--border);flex-wrap:wrap}
+.about-stats b{font-family:var(--font-serif);font-size:26px;color:var(--forest);display:block;line-height:1.1}
+.about-stats span{font-size:12px;color:var(--muted)}
+.about-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.blog-card{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow-card);transition:.2s;display:flex;flex-direction:column}
+.blog-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-float)}
+.blog-img{height:145px;border-radius:12px;overflow:hidden;margin-bottom:12px;background:var(--inner)}
+.blog-img img{width:100%;height:100%;object-fit:cover}
+.blog-meta{font-size:11.5px;color:var(--sage);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.blog-card h4{font-family:var(--font-serif);font-size:16px;color:var(--forest);margin-bottom:6px;line-height:1.25}
+.blog-card p{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px;flex:1}
+.blog-card .btn{width:fit-content;padding:6px 14px;font-size:12px}
+
+.cta-banner{margin-top:48px;border-radius:24px;overflow:hidden;position:relative;padding:52px 30px;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(31,71,43,.82),rgba(31,71,43,.9)),url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400&q=80') center/cover;box-shadow:var(--shadow-card)}
+.cta-banner h2{font-family:var(--font-serif);font-size:32px;font-weight:600;margin-bottom:10px}
+.cta-banner p{opacity:.85;font-size:14px;margin-bottom:22px}
+.cta-form{display:flex;gap:10px;max-width:460px;margin:0 auto}
+.cta-form input{background:rgba(255,255,255,.95);border:none}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+.toolbar input,.toolbar select{width:auto;min-width:190px;background:#fff}
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:12px 18px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);border-bottom:1px solid var(--border);background:var(--inner)}
+td{padding:13px 18px;border-bottom:1px solid #f0f4f0}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafcfa}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.b-green{background:#dcfce7;color:#166534}.b-red{background:#fee2e2;color:#991b1b}.b-orange{background:#ffedd5;color:#9a3412}.b-blue{background:#dbeafe;color:#1e40af}.b-gray{background:#eef2ee;color:#4b5c50}.b-pink{background:#fce7f3;color:#9d174d}.b-purple{background:#e9d5ff;color:#6b21a8}
+
+.card{background:#fff;border-radius:18px;padding:24px;box-shadow:var(--shadow-card);border:1px solid rgba(255,255,255,.8)}
+.card h3{font-family:var(--font-serif);font-size:19px;color:var(--forest);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+
+.stat-box{background:#fff;border-radius:16px;padding:20px;box-shadow:var(--shadow-card);border-left:4px solid var(--forest)}
+.stat-box .s-lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.stat-box .s-val{font-family:var(--font-serif);font-size:24px;color:var(--forest);font-weight:700;margin-top:5px}
+.stat-box .s-sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+.req-card{background:#fff;border-radius:16px;padding:20px;margin-bottom:14px;box-shadow:var(--shadow-card);border-left:4px solid var(--sage);position:relative}
+.req-card.p-high{border-left-color:var(--red)}.req-card.p-med{border-left-color:var(--amber)}.req-card.p-low{border-left-color:var(--forest)}
+.req-card.incoming{border-left-color:var(--purple);background:linear-gradient(90deg,#faf5ff 0%,#fff 30%)}
+.req-card h4{font-size:16px;color:var(--forest);margin-bottom:6px;font-family:var(--font-serif)}
+.req-card p{font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.req-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:12px}
+.req-meta .guest-tag{background:#f3e8ff;color:#6b21a8;padding:2px 8px;border-radius:6px;font-weight:700}
+.incoming-badge{position:absolute;top:14px;right:14px;background:var(--purple);color:#fff;padding:4px 10px;border-radius:16px;font-size:10px;font-weight:800;letter-spacing:.5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+.doc-card{display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:16px 20px;margin-bottom:12px;box-shadow:var(--shadow-card)}
+.doc-ico{width:42px;height:42px;border-radius:11px;background:var(--inner);display:flex;align-items:center;justify-content:center;color:var(--forest);flex-shrink:0}
+
+.vote-card{background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:var(--shadow-card)}
+.vote-opt{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);margin-bottom:8px;cursor:pointer;font-size:13.5px;transition:.15s}
+.vote-opt:hover{border-color:var(--forest);background:#f6faf6}
+.vote-opt input{width:auto;accent-color:var(--forest)}
+.vote-bar-bg{height:9px;background:var(--inner);border-radius:5px;overflow:hidden;margin-bottom:10px}
+.vote-bar{height:100%;background:var(--forest);border-radius:5px;transition:.35s}
+
+.map-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+#map{height:600px;border-radius:20px;box-shadow:var(--shadow-card);z-index:1;border:1px solid var(--border)}
+.map-side{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--shadow-card);max-height:600px;overflow-y:auto}
+.map-item{display:flex;gap:10px;padding:10px;border-radius:11px;cursor:pointer;transition:.15s;border:1px solid transparent}
+.map-item:hover{background:var(--inner)}
+.map-item img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex-shrink:0}
+.map-item .mi-num{font-weight:700;font-size:13px;color:var(--forest)}
+.map-item .mi-addr{font-size:11.5px;color:var(--muted)}
+
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.contact-card{background:#fff;border-radius:18px;padding:22px;box-shadow:var(--shadow-card);text-decoration:none;color:inherit;transition:.2s;display:flex;flex-direction:column}
+.contact-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-float)}
+.contact-ico{width:46px;height:46px;border-radius:50%;background:var(--forest);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.contact-card.ig .contact-ico{background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)}
+.contact-card.tg .contact-ico{background:#229ED9}
+.contact-card h4{font-family:var(--font-serif);font-size:17px;color:var(--forest);margin-bottom:5px}
+.contact-card p{font-size:13px;color:var(--muted);line-height:1.6}
+.social-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:#fff;border-radius:14px;box-shadow:var(--shadow-card);margin-bottom:10px;text-decoration:none;color:inherit;transition:.15s}
+.social-row:hover{transform:translateX(4px)}
+
+.weather-hero{background:linear-gradient(135deg,#1f472b 0%,#2e5d3d 60%,#7b9483 100%);border-radius:24px;padding:34px 38px;color:#fff;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
+.weather-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.08)}
+.weather-hero::after{content:'';position:absolute;bottom:-80px;left:-80px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05)}
+.weather-main{display:flex;align-items:center;gap:24px;position:relative;z-index:2;flex-wrap:wrap}
+.weather-temp{font-family:var(--font-serif);font-size:72px;font-weight:700;line-height:1}
+.weather-icon-big{font-size:64px}
+.weather-info h3{font-family:var(--font-serif);font-size:22px;margin-bottom:4px}
+.weather-info p{opacity:.85;font-size:13.5px}
+.weather-extra{margin-top:16px;display:flex;gap:20px;flex-wrap:wrap;font-size:13px;position:relative;z-index:2}
+.weather-extra span{display:flex;align-items:center;gap:6px;opacity:.9}
+.weather-forecast{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:20px;position:relative;z-index:2}
+.wf-day{background:rgba(255,255,255,.14);border-radius:12px;padding:12px 10px;text-align:center;backdrop-filter:blur(6px)}
+.wf-day .day-name{font-size:11px;opacity:.8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;font-weight:600}
+.wf-day .day-icon{font-size:24px;margin-bottom:5px}
+.wf-day .day-temp{font-family:var(--font-serif);font-weight:700;font-size:16px}
+.wf-day .day-temp-min{font-size:11.5px;opacity:.7;margin-top:1px}
+.seasonal-card{background:#fff;border-radius:18px;padding:26px;box-shadow:var(--shadow-card);margin-top:20px}
+.seasonal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.seasonal-item{display:flex;gap:12px;padding:14px;background:var(--inner);border-radius:12px}
+.seasonal-item .s-ico{font-size:24px;flex-shrink:0}
+.seasonal-item h5{font-size:14px;font-weight:700;color:var(--forest);margin-bottom:3px}
+.seasonal-item p{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+.market-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.market-card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:var(--shadow-card);transition:.2s;display:flex;flex-direction:column}
+.market-card:hover{transform:translateY(-5px);box-shadow:var(--shadow-float)}
+.market-img{height:170px;overflow:hidden;background:var(--inner);position:relative}
+.market-img img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.market-card:hover .market-img img{transform:scale(1.08)}
+.market-cat{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.95);padding:4px 10px;border-radius:16px;font-size:11px;font-weight:700;color:var(--forest)}
+.market-body{padding:16px;display:flex;flex-direction:column;flex:1}
+.market-body h4{font-family:var(--font-serif);font-size:16px;color:var(--forest);margin-bottom:6px}
+.market-body .m-desc{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:12px;flex:1}
+.market-body .m-price{font-family:var(--font-serif);font-size:20px;color:var(--forest);font-weight:700;margin-bottom:8px}
+.market-body .m-seller{font-size:11.5px;color:var(--muted);margin-bottom:12px}
+.market-body .btn{width:100%}
+
+.faq-list{max-width:800px;margin:0 auto}
+.faq-item{background:#fff;border-radius:14px;margin-bottom:12px;box-shadow:var(--shadow-card);overflow:hidden;transition:.2s}
+.faq-q{padding:18px 22px;font-weight:700;font-size:15px;color:var(--forest);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:14px;user-select:none}
+.faq-q .plus{width:26px;height:26px;border-radius:50%;background:var(--inner);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--forest);transition:.25s;flex-shrink:0}
+.faq-item.open .plus{transform:rotate(45deg);background:var(--forest);color:#fff}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 22px;color:var(--muted);font-size:14px;line-height:1.7}
+.faq-item.open .faq-a{max-height:500px;padding:0 22px 20px}
+
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.gallery-item{border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card);cursor:pointer;transition:.22s;position:relative;aspect-ratio:4/3;background:var(--inner)}
+.gallery-item:hover{transform:translateY(-4px);box-shadow:var(--shadow-float)}
+.gallery-item img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.gallery-item:hover img{transform:scale(1.1)}
+.gallery-item .g-cap{position:absolute;bottom:0;left:0;right:0;padding:20px 14px 12px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.7));color:#fff;font-size:13px;font-weight:600}
+
+.notif-dropdown{position:absolute;top:56px;right:0;width:340px;max-height:440px;overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.18);border:1px solid var(--border);z-index:2000;display:none}
+.notif-dropdown.show{display:block}
+.notif-head{padding:14px 18px;border-bottom:1px solid var(--border);font-weight:700;color:var(--forest);display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.notif-item{padding:12px 18px;border-bottom:1px solid #f3f6f3;display:flex;gap:11px;cursor:pointer;transition:.15s}
+.notif-item:hover{background:var(--inner)}
+.notif-item.unread{background:#faf5ff}
+.notif-item .n-ico{width:32px;height:32px;border-radius:9px;background:var(--sage-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.notif-item .n-title{font-weight:600;font-size:13px;color:var(--text);margin-bottom:2px}
+.notif-item .n-desc{font-size:12px;color:var(--muted);line-height:1.4}
+.notif-item .n-time{font-size:11px;color:var(--sage);margin-top:3px;font-weight:600}
+
+/* PAYMENT MODAL */
+.pay-method{padding:12px 8px;border:2px solid var(--border);border-radius:11px;cursor:pointer;text-align:center;transition:.18s;background:#fff;user-select:none}
+.pay-method:hover{border-color:var(--sage);transform:translateY(-2px)}
+.pay-method.selected{border-color:var(--forest);background:var(--sage-bg);transform:translateY(-2px);box-shadow:0 6px 16px rgba(31,71,43,.22)}
+.pay-method .pm-icon{font-size:26px;margin-bottom:5px;line-height:1}
+.pay-method .pm-name{font-size:11px;font-weight:700;color:var(--text);line-height:1.2}
+.pay-method .pm-type{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:2px;font-weight:600}
+.rating-btn{width:44px;height:44px;border-radius:10px;border:2px solid var(--border);background:#fff;font-weight:700;font-size:14px;color:var(--muted);transition:.15s;cursor:pointer}
+.rating-btn:hover{border-color:var(--amber);color:var(--amber);transform:scale(1.05)}
+.rating-btn.active{background:var(--forest);color:#fff;border-color:var(--forest);transform:scale(1.05)}
+.pay-qr-wrap{background:var(--inner);border-radius:14px;padding:20px;text-align:center;margin-bottom:12px}
+.pay-qr-wrap img{width:200px;height:200px;border-radius:10px;background:#fff;padding:8px;box-shadow:var(--shadow-card);margin:10px 0}
+.pay-bank-info{background:var(--inner);border-radius:14px;padding:18px;margin-bottom:12px;font-size:13.5px;line-height:1.8}
+.pay-bank-info .pbi-label{font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;letter-spacing:.4px;margin-bottom:3px}
+.pay-bank-info .pbi-val{font-family:'Courier New',monospace;font-weight:700;color:var(--forest);font-size:15px;letter-spacing:.5px}
+.pay-survey-item{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.pay-survey-item:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+.pay-survey-q{font-size:13.5px;font-weight:700;color:var(--forest);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.pay-survey-q .req-star{color:var(--red);font-size:14px}
+
+.gn-footer{background:var(--forest);color:#fff;margin-top:60px;padding:48px 28px 28px}
+.gn-footer-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+.gn-footer h4{font-family:var(--font-serif);font-size:20px;margin-bottom:10px}
+.gn-footer p{font-size:13px;opacity:.75;line-height:1.6;max-width:280px}
+.gn-footer .f-col h5{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.7;margin-bottom:12px}
+.gn-footer .f-col a{display:block;color:#fff;opacity:.82;text-decoration:none;font-size:13px;padding:4px 0;cursor:pointer}
+.gn-footer .f-col a:hover{opacity:1;text-decoration:underline}
+.footer-bottom{max-width:1280px;margin:32px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);font-size:12px;opacity:.7;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+.modal-bg{position:fixed;inset:0;background:rgba(20,35,25,.55);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:2000;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:22px;padding:28px;width:100%;max-width:640px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.modal h2{font-family:var(--font-serif);font-size:23px;color:var(--forest);margin-bottom:18px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:14px}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(200px);background:var(--forest);color:#fff;padding:13px 24px;border-radius:12px;font-weight:600;font-size:13.5px;box-shadow:var(--shadow-float);z-index:3000;transition:.3s;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+@media(max-width:1024px){
+  .hero-stats{grid-template-columns:repeat(2,1fr);margin-top:-36px}
+  .why-layout{grid-template-columns:1fr;gap:20px}
+  .why-center{height:240px;order:-1}
+  .about-grid{grid-template-columns:1fr}
+  .about-visual{height:240px}
+  .map-layout{grid-template-columns:1fr}
+  .map-side{max-height:260px}
+  .gn-footer-inner{grid-template-columns:1fr 1fr}
+}
+@media(max-width:900px){
+  .login-split{grid-template-columns:1fr}
+  .login-visual{display:none}
+  .gn-nav{display:none}
+  .gn-burger{display:flex}
+  .gn-nav.open{display:flex;position:absolute;top:66px;left:0;right:0;background:#fff;flex-direction:column;padding:12px;border-bottom:1px solid var(--border);box-shadow:0 12px 30px rgba(0,0,0,.1);z-index:999}
+  .gn-user .gn-uname,.gn-user .gn-urole{display:none}
+  .hero{padding:30px 24px 76px}
+  .hero h1{font-size:32px}
+  .page-wrap{padding:18px 16px 50px}
+  .gn-footer-inner{grid-template-columns:1fr}
+  .about-section{padding:28px 22px}
+  .weather-temp{font-size:54px}
+  .weather-icon-big{font-size:48px}
+}
+@media(max-width:600px){
+  .hero-stats{grid-template-columns:1fr;margin-top:-30px;padding:0 12px}
+  .cta-form{flex-direction:column}
+  .grid-2,.grid-4{grid-template-columns:1fr}
+  .about-features{grid-template-columns:1fr}
+  .pay-method{padding:9px 6px}
+  .pay-method .pm-icon{font-size:20px}
+}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="login-split">
+    <div class="login-visual">
+      <div class="login-brand">
+        <div class="leaf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M12 22V12M12 12c0-4 3-7 7-7 0 4-3 7-7 7M12 12c0-4-3-7-7-7 0 4 3 7 7 7"/></svg></div>
+        Мой Сад
+      </div>
+      <div>
+        <h2>Откройте для себя идеальный сад в сердце Бишкека</h2>
+        <p>Оплата через MBank, O!Dengi, Оптима Банк и другие — всё в одном месте.</p>
+        <div class="pill">🌿 СНТ «Мой Сад» · г. Бишкек, Кыргызстан</div>
+      </div>
+    </div>
+    <div class="login-form">
+      <h3>Вход в систему</h3>
+      <div class="sub">Войдите под своей учётной записью</div>
+      <div class="field"><label>Логин</label><input id="loginUser" placeholder="admin"></div>
+      <div class="field"><label>Пароль</label><input id="loginPass" type="password" placeholder="admin"></div>
+      <button class="btn block" onclick="doLogin()">Войти →</button>
+      <div class="creds-box">
+        <div class="ct">Демо-доступы</div>
+        <div class="row"><b>admin / admin</b><span>Ахмедов Даниель</span></div>
+        <div class="row"><b>board / board</b><span>Нурлан Садыков</span></div>
+        <div class="row"><b>buh / buh</b><span>Даниель Ахмедов (бухгалтер)</span></div>
+        <div class="row"><b>sadovod / sadovod</b><span>Даниель Токтогулов (садовод)</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <header class="gn-header">
+    <div class="gn-logo" onclick="go('dashboard')">
+      <div class="leaf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M12 22V12M12 12c0-4 3-7 7-7 0 4-3 7-7 7M12 12c0-4-3-7-7-7 0 4 3 7 7 7"/></svg></div>
+      Мой Сад
+    </div>
+    <nav class="gn-nav" id="gnNav"></nav>
+    <div class="gn-right" style="position:relative">
+      <button class="gn-bell" id="bellBtn" onclick="toggleNotifications(event)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="bell-badge" id="bellBadge" style="display:none">0</span>
+      </button>
+      <div class="notif-dropdown" id="notifDropdown"></div>
+      <div class="gn-user">
+        <div class="gn-avatar" id="avatar">А</div>
+        <div>
+          <div class="gn-uname" id="userName">User</div>
+          <div class="gn-urole" id="userRole">Роль</div>
+        </div>
+      </div>
+      <button class="gn-logout" onclick="logout()" title="Выйти">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:17px;height:17px"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      </button>
+      <button class="gn-burger" onclick="document.getElementById('gnNav').classList.toggle('open')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="content"></main>
+  <footer class="gn-footer" id="footer"></footer>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SEED_VERSION = 18;
+
+function seed(){
+  if (localStorage.getItem('moysad_v') === String(SEED_VERSION)) return;
+  const IMG = {
+    p1:'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=600&q=80',
+    p2:'https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?w=600&q=80',
+    p3:'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=600&q=80',
+    p4:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80',
+    p5:'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=600&q=80',
+    p6:'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=600&q=80',
+    p7:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80',
+    p8:'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80',
+    ann1:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&q=80',
+    ann2:'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=500&q=80',
+    ann3:'https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?w=500&q=80',
+    ann4:'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=500&q=80',
+    market1:'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=500&q=80',
+    market2:'https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?w=500&q=80',
+    market3:'https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=500&q=80',
+    market4:'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=500&q=80',
+    gal1:'https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?w=600&q=80',
+    gal2:'https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=600&q=80',
+    gal3:'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80',
+    gal4:'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=600&q=80',
+    gal5:'https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?w=600&q=80',
+    gal6:'https://images.unsplash.com/photo-1560493676-04071c5f467b?w=600&q=80',
+    gal7:'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&q=80',
+    gal8:'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80'
+  };
+  const db = {
+    users: [
+      {id:'u1', login:'admin', password:'admin', name:'Ахмедов Даниель', role:'admin', plotId:null, phone:'+996 555 000-000', email:'ahmedov@moysad.kg', instagram:'ahmed0vv99'},
+      {id:'u2', login:'board', password:'board', name:'Нурлан Садыков', role:'board', plotId:'p1', phone:'+996 555 111-111', email:'board@moysad.kg', instagram:'nurlan_sadykov'},
+      {id:'u3', login:'buh', password:'buh', name:'Даниель Ахмедов', role:'accountant', plotId:null, phone:'+996 555 222-222', email:'buh@moysad.kg', instagram:'ahmed0vv99'},
+      {id:'u4', login:'sadovod', password:'sadovod', name:'Даниель Токтогулов', role:'gardener', plotId:'p1', phone:'+996 555 333-333', email:'bakyt@mail.kg', instagram:'ahmed0vv99'},
+      {id:'u5', login:'sadovod2', password:'sadovod2', name:'Алия Исакова', role:'gardener', plotId:'p2', phone:'+996 555 444-444', email:'aliya@mail.kg', instagram:'aliya_isakova'},
+      {id:'u6', login:'sadovod3', password:'sadovod3', name:'Эрлан Осмонов', role:'gardener', plotId:'p3', phone:'+996 555 555-555', email:'erlan@mail.kg', instagram:'erlan_osmonov'},
+      {id:'u7', login:'sadovod4', password:'sadovod4', name:'Жанара Кадырова', role:'gardener', plotId:'p4', phone:'+996 555 666-666', email:'zhanara@mail.kg', instagram:'zhanara_k'},
+      {id:'u8', login:'sadovod5', password:'sadovod5', name:'Тимур Абдыкадыров', role:'gardener', plotId:'p5', phone:'+996 555 777-777', email:'timur@mail.kg', instagram:'timur_abdykadyrov'}
+    ],
+    plots: [
+      {id:'p1', number:'1', area:600, ownerId:'u4', status:'active', address:'ул. Садовая, 1, Бишкек', lat:42.8450, lng:74.5750, photo:IMG.p1, description:'Участок с домом и теплицей', yearBuilt:2020, hasWater:true, hasElectricity:true, hasGas:false, notes:'Отличный участок с плодородной почвой'},
+      {id:'p2', number:'2', area:550, ownerId:'u5', status:'active', address:'ул. Садовая, 2, Бишкек', lat:42.8465, lng:74.5770, photo:IMG.p2, description:'Огород, яблоневый сад', yearBuilt:2020, hasWater:true, hasElectricity:true, hasGas:false, notes:'Яблони сортов Апорт и Голден'},
+      {id:'p3', number:'3', area:700, ownerId:'u6', status:'active', address:'ул. Садовая, 3, Бишкек', lat:42.8435, lng:74.5785, photo:IMG.p3, description:'Большой участок с прудом', yearBuilt:2021, hasWater:true, hasElectricity:true, hasGas:true, notes:'Собственный пруд 3×5 м'},
+      {id:'p4', number:'4', area:480, ownerId:'u7', status:'active', address:'ул. Садовая, 4, Бишкек', lat:42.8445, lng:74.5800, photo:IMG.p4, description:'Участок с цветником', yearBuilt:2021, hasWater:true, hasElectricity:true, hasGas:false, notes:'Розы, пионы, гортензии'},
+      {id:'p5', number:'5', area:620, ownerId:'u8', status:'active', address:'ул. Садовая, 5, Бишкек', lat:42.8470, lng:74.5790, photo:IMG.p5, description:'Теплицы, грядки', yearBuilt:2022, hasWater:true, hasElectricity:true, hasGas:true, notes:'Две теплицы 3×6 м'},
+      {id:'p6', number:'6', area:500, ownerId:null, status:'empty', address:'ул. Садовая, 6, Бишкек', lat:42.8480, lng:74.5760, photo:IMG.p6, description:'Свободный участок', yearBuilt:null, hasWater:true, hasElectricity:false, hasGas:false, notes:'Подходит для строительства дома'},
+      {id:'p7', number:'7', area:580, ownerId:null, status:'empty', address:'ул. Садовая, 7, Бишкек', lat:42.8485, lng:74.5805, photo:IMG.p7, description:'Свободный участок', yearBuilt:null, hasWater:true, hasElectricity:true, hasGas:false, notes:'Ровный рельеф, рядом с дорогой'},
+      {id:'p8', number:'8', area:650, ownerId:null, status:'sold', address:'ул. Садовая, 8, Бишкек', lat:42.8425, lng:74.5760, photo:IMG.p8, description:'Участок продан', yearBuilt:null, hasWater:true, hasElectricity:true, hasGas:false, notes:'Продан в 2024 году'}
+    ],
+    charges: [
+      {id:'c1', plotId:'p1', type:'Членский взнос', amount:12000, date:'2026-01-15', status:'paid', period:'2026'},
+      {id:'c2', plotId:'p2', type:'Членский взнос', amount:12000, date:'2026-01-15', status:'unpaid', period:'2026'},
+      {id:'c3', plotId:'p3', type:'Членский взнос', amount:14000, date:'2026-01-15', status:'paid', period:'2026'},
+      {id:'c4', plotId:'p4', type:'Членский взнос', amount:11000, date:'2026-01-15', status:'unpaid', period:'2026'},
+      {id:'c5', plotId:'p5', type:'Членский взнос', amount:13000, date:'2026-01-15', status:'unpaid', period:'2026'},
+      {id:'c6', plotId:'p2', type:'Целевой взнос (дорога)', amount:5000, date:'2026-03-01', status:'unpaid', period:'2026'},
+      {id:'c7', plotId:'p1', type:'Целевой взнос (дорога)', amount:5000, date:'2026-03-01', status:'paid', period:'2026'},
+      {id:'c8', plotId:'p4', type:'Электроэнергия', amount:2300, date:'2026-02-10', status:'unpaid', period:'2026-02'}
+    ],
+    payments: [
+      {id:'pay1', chargeId:'c1', amount:12000, date:'2026-01-20', method:'Оптима Банк', bank:'optima', bankName:'Оптима Банк'},
+      {id:'pay2', chargeId:'c3', amount:14000, date:'2026-01-18', method:'MBank', bank:'mbank', bankName:'MBank'},
+      {id:'pay3', chargeId:'c7', amount:5000, date:'2026-03-05', method:'Бакай Банк', bank:'bakai', bankName:'Бакай Банк'}
+    ],
+    paymentMethods: [
+      {id:'mbank', name:'MBank', type:'qr', icon:'📱', number:'0555 000 000', desc:'Мобильный банк MBank'},
+      {id:'odengi', name:'O!Dengi', type:'qr', icon:'💳', number:'0555 000 000', desc:'Платёжный сервис O!Dengi'},
+      {id:'balance', name:'Balance.kg', type:'qr', icon:'⚖️', number:'0555 000 000', desc:'Balance.kg'},
+      {id:'elsom', name:'Элсом', type:'qr', icon:'💸', number:'0555 000 000', desc:'Элсом'},
+      {id:'optima', name:'Оптима Банк', type:'card', icon:'🏦', card:'4400 5600 1234 5678', recipient:'СНТ «Мой Сад»'},
+      {id:'rsk', name:'РСК Банк', type:'card', icon:'🏛️', card:'4400 5601 1234 5678', recipient:'СНТ «Мой Сад»'},
+      {id:'bakai', name:'Бакай Банк', type:'card', icon:'🏦', card:'4400 5602 1234 5678', recipient:'СНТ «Мой Сад»'},
+      {id:'ayil', name:'Айыл Банк', type:'card', icon:'🌾', card:'4400 5603 1234 5678', recipient:'СНТ «Мой Сад»'},
+      {id:'kyrgyzstan', name:'Кыргызстан Банк', type:'card', icon:'🏦', card:'4400 5604 1234 5678', recipient:'СНТ «Мой Сад»'},
+      {id:'cash', name:'Наличные', type:'cash', icon:'💵', desc:'Оплата в правлении'}
+    ],
+    paymentSurveys: [
+      {id:'s1', question:'Оцените удобство оплаты', type:'rating', required:true},
+      {id:'s2', question:'Откуда вы узнали о нашем СНТ?', type:'choice', options:['Instagram','От друзей и соседей','Через сайт','Проходил мимо','Другое'], required:false},
+      {id:'s3', question:'Комментарий или пожелание (необязательно)', type:'text', required:false}
+    ],
+    surveys: [
+      {id:'sv1', chargeId:'c1', userId:'u4', userName:'Даниель Токтогулов', date:'2026-01-20', answers:{s1:5, s2:'Instagram', s3:'Удобно оплачивать через MBank!'}},
+      {id:'sv2', chargeId:'c3', userId:'u6', userName:'Эрлан Осмонов', date:'2026-01-18', answers:{s1:4, s2:'От друзей и соседей', s3:''}}
+    ],
+    requests: [
+      {id:'r1', plotId:'p2', userId:'u5', title:'Не работает уличное освещение', description:'На участке 2 не горит фонарь у входа. Прошу заменить лампу.', status:'new', priority:'high', createdAt:'2026-03-10', assignedTo:''},
+      {id:'r2', plotId:'p3', userId:'u6', title:'Ремонт дороги у участка', description:'Яма на дороге возле 3-го участка, мешает проезду.', status:'in_progress', priority:'med', createdAt:'2026-03-08', assignedTo:'Бригада №1'},
+      {id:'r3', plotId:'p1', userId:'u4', title:'Вывоз мусора', description:'Переполнен контейнер у центрального входа.', status:'done', priority:'low', createdAt:'2026-03-01', assignedTo:'Коммунслужба'},
+      {id:'r4', plotId:'p6', userId:null, guestName:'Айбек Мамытов', guestPhone:'+996 700 123-456', guestSource:'Instagram', title:'Хочу купить участок', description:'Здравствуйте! Увидел вас в Instagram. Хочу приобрести участок в вашем товариществе. Подскажите, пожалуйста, есть ли свободные? Бюджет до 800 000 сом.', status:'incoming', priority:'high', createdAt:'2026-03-14', assignedTo:''},
+      {id:'r5', plotId:'p2', userId:null, guestName:'Гульмира Асанова', guestPhone:'+996 700 234-567', guestSource:'Телефон', title:'Вопрос по взносам', description:'Дозвонилась по телефону. Спрашивала про размер членского взноса на 2026 год и способы оплаты.', status:'incoming', priority:'med', createdAt:'2026-03-13', assignedTo:''},
+      {id:'r6', plotId:'p7', userId:null, guestName:'Сергей Петров', guestPhone:'+996 700 345-678', guestSource:'Сайт', title:'Заявка на подключение электричества', description:'Через форму на сайте. Прошу рассмотреть возможность подключения электричества к участку №7. Готов оплатить подключение.', status:'incoming', priority:'med', createdAt:'2026-03-12', assignedTo:''}
+    ],
+    announcements: [
+      {id:'a1', title:'Общее собрание садоводов 25 марта', body:'Уважаемые садоводы! 25 марта в 11:00 состоится общее собрание товарищества. Повестка дня: 1) Отчет правления за 2025 год. 2) Утверждение бюджета и размера членских взносов на 2026 год. 3) Утверждение целевого взноса на ремонт центральной дороги (5000 сом с участка). 4) Выборы ревизионной комиссии. 5) Разное. Явка всех садоводов обязательна!', date:'2026-03-15', author:'Правление', important:true, photo:IMG.ann1},
+      {id:'a2', title:'Отключение воды 20 марта', body:'В связи с плановым ремонтом водопровода 20 марта с 9:00 до 17:00 будет отключена подача воды на всех участках товарищества.', date:'2026-03-12', author:'Правление', important:false, photo:IMG.ann2},
+      {id:'a3', title:'Совместная закупка семян и удобрений', body:'Открыта совместная закупка семян овощей, цветов и минеральных удобрений. Заявки принимаются до 30 марта в правлении.', date:'2026-03-05', author:'Правление', important:false, photo:IMG.ann3},
+      {id:'a4', title:'Субботник 5 апреля', body:'Приглашаем всех садоводов на весенний субботник по благоустройству территории. Сбор у здания правления в 9:00.', date:'2026-03-01', author:'Правление', important:false, photo:IMG.ann4}
+    ],
+    documents: [
+      {id:'d1', title:'Устав СНТ «Мой Сад»', category:'Учредительные', date:'2020-01-15', filename:'ustav_moysad.txt', content:'УСТАВ САДОВОДЧЕСКОГО НЕКОММЕРЧЕСКОГО ТОВАРИЩЕСТВА «МОЙ САД»\n\nг. Бишкек, Кыргызская Республика\nПринят общим собранием учредителей 15 января 2020 г.\n\n1. ОБЩИЕ ПОЛОЖЕНИЯ\n1.1. Садоводческое некоммерческое товарищество «Мой Сад» (далее — Товарищество) создано в соответствии с законодательством Кыргызской Республики.\n1.2. Место нахождения: г. Бишкек, ул. Садовая.\n1.3. Товарищество объединяет владельцев садовых участков на добровольной основе для совместного управления территорией.\n\n2. ЦЕЛИ И ПРЕДМЕТ ДЕЯТЕЛЬНОСТИ\n2.1. Содержание и благоустройство территории товарищества.\n2.2. Обеспечение коммунальными услугами (вода, электричество, вывоз мусора).\n2.3. Содержание дорог и инфраструктуры.\n2.4. Защита интересов садоводов.\n\n3. ПРАВА И ОБЯЗАННОСТИ ЧЛЕНОВ\n3.1. Садоводы имеют право участвовать в собраниях, избирать и быть избранными в правление.\n3.2. Обязаны своевременно оплачивать взносы, соблюдать правила внутреннего распорядка.\n\n4. ОРГАНЫ УПРАВЛЕНИЯ\n4.1. Высший орган — общее собрание садоводов.\n4.2. Правление избирается сроком на 2 года.\n4.3. Председатель правления — исполнительный орган.\n\n5. ФИНАНСЫ И ВЗНОСЫ\n5.1. Источники — членские и целевые взносы.\n5.2. Размер взносов устанавливается общим собранием.\n5.3. Бухгалтерия ведёт учёт начислений и платежей.\n\n6. ЗАКЛЮЧИТЕЛЬНЫЕ ПОЛОЖЕНИЯ\n6.1. Устав действует бессрочно до изменения его общим собранием.\n6.2. Все изменения утверждаются общим собранием садоводов.'},
+      {id:'d2', title:'Протокол общего собрания №1 от 15.01.2026', category:'Протоколы', date:'2026-01-15', filename:'protokol_01_2026.txt', content:'ПРОТОКОЛ №1\nОБЩЕГО СОБРАНИЯ САДОВОДОВ СНТ «МОЙ САД»\n\nг. Бишкек, 15 января 2026 г.\nВремя: 11:00 — 13:30\n\nПрисутствовали: 47 членов из 52\n\nПОВЕСТКА ДНЯ:\n1. Отчет правления за 2025 год.\n2. Утверждение бюджета и членских взносов на 2026 год.\n3. Выборы ревизионной комиссии.\n\nПОСТАНОВИЛИ:\n1. Отчет правления за 2025 год утвердить.\n2. Бюджет и членский взнос 12 000 сом на 2026 год утвердить.\n3. Ревизионная комиссия в составе 3 человек избрана единогласно.\n\nПредседатель правления: Садыков Н.\nСекретарь: Ахмедов Д.'},
+      {id:'d3', title:'Смета на 2026 год', category:'Финансы', date:'2026-01-20', filename:'smeta_2026.txt', content:'СМЕТА ДОХОДОВ И РАСХОДОВ СНТ «МОЙ САД» НА 2026 ГОД\n\nДОХОДНАЯ ЧАСТЬ:\nЧленские взносы (52 участка × 12 000 сом): 624 000 сом\nЦелевые взносы на ремонт дороги: 260 000 сом\nПени и штрафы: 15 000 сом\nПрочие поступления: 20 000 сом\nИТОГО ДОХОД: 919 000 сом\n\nРАСХОДНАЯ ЧАСТЬ:\nОплата электроэнергии: 180 000 сом\nВодоснабжение: 95 000 сом\nВывоз мусора: 120 000 сом\nРемонт дорог: 260 000 сом\nОплата охраны: 150 000 сом\nКанцелярия: 25 000 сом\nСубботники: 20 000 сом\nРезервный фонд: 40 000 сом\nИТОГО РАСХОД: 890 000 сом\n\nБАЛАНС: +29 000 сом\n\nБухгалтер: Ахмедов Даниель'},
+      {id:'d4', title:'Договор на вывоз мусора', category:'Договоры', date:'2025-12-01', filename:'dogovor_musor.txt', content:'ДОГОВОР №45/2025 НА ОКАЗАНИЕ УСЛУГ ПО ВЫВОЗУ ТБО\n\nг. Бишкек, 1 декабря 2025 г.\n\nСНТ «Мой Сад» и ООО «Бишкек-Экология» заключили договор:\n\n1. ПРЕДМЕТ: вывоз ТБО 2 раза в неделю.\n2. СТОИМОСТЬ: 10 000 сом в месяц.\n3. СРОК: с 1 января 2026 по 31 декабря 2026.'},
+      {id:'d5', title:'Правила внутреннего распорядка', category:'Регламенты', date:'2024-06-10', filename:'pravila.txt', content:'ПРАВИЛА ВНУТРЕННЕГО РАСПОРЯДКА СНТ «МОЙ САД»\n\n1. РЕЖИМ ТИШИНЫ\nС 23:00 до 07:00 запрещено шуметь.\nСтроительные работы — с 08:00 до 20:00.\n\n2. СОДЕРЖАНИЕ УЧАСТКОВ\nСадоводы обязаны содержать участки в чистоте.\n\n3. ДОМАШНИЕ ЖИВОТНЫЕ\nВыгул собак на поводке и в наморднике.\n\n4. ПОЖАРНАЯ БЕЗОПАСНОСТЬ\nЗапрещено разведение открытого огня в ветреную погоду.\nМангалы — не менее 5 м от строений.'}
+    ],
+    votes: [
+      {id:'v1', title:'Ремонт центральной дороги', description:'Утвердить целевой взнос 5000 сом с участка на ремонт центральной дороги в 2026 году.', options:['За','Против','Воздержаться'], votes:{}, endsAt:'2026-03-30', active:true},
+      {id:'v2', title:'Установка шлагбаума', description:'Установить автоматический шлагбаум на въезде в товарищество.', options:['За','Против'], votes:{'u4':0,'u5':1}, endsAt:'2026-04-10', active:true}
+    ],
+    favorites: [],
+    market: [
+      {id:'m1', title:'Яблоки Апорт свежие', price:150, unit:'сом/кг', category:'Урожай', quantity:'50 кг', sellerId:'u5', sellerName:'Алия Исакова', phone:'+996 555 444-444', photo:IMG.market1, description:'Свежие яблоки сорта Апорт. Собраны вручную, без химии. Доставка по товариществу бесплатно.'},
+      {id:'m2', title:'Мёд горный 1л', price:1200, unit:'сом', category:'Продукты', quantity:'10 банок', sellerId:'u6', sellerName:'Эрлан Осмонов', phone:'+996 555 555-555', photo:IMG.market2, description:'Натуральный горный мёд с пасеки. Собран в июле 2025 года.'},
+      {id:'m3', title:'Семена томатов «Бишкекский»', price:80, unit:'сом/пакет', category:'Семена', quantity:'100 пакетов', sellerId:'u7', sellerName:'Жанара Кадырова', phone:'+996 555 666-666', photo:IMG.market3, description:'Отборные семена томатов. Хорошо растут в условиях Бишкека, устойчивы к болезням.'},
+      {id:'m4', title:'Теплица 3×6 б/у', price:25000, unit:'сом', category:'Инвентарь', quantity:'1 шт', sellerId:'u8', sellerName:'Тимур Абдыкадыров', phone:'+996 555 777-777', photo:IMG.market4, description:'Теплица из поликарбоната, использовалась 2 сезона. В хорошем состоянии. Самовывоз с участка №5.'}
+    ],
+    faq: [
+      {q:'Как оплатить членский взнос?', a:'В личном кабинете нажмите «Оплатить» — откроется форма с выбором способа: MBank, O!Dengi, Balance.kg, Элсом (через QR-код) или банковская карта (Оптима, РСК, Бакай, Айыл, Кыргызстан Банк). После оплаты заполните короткий опрос — это помогает нам улучшать сервис.'},
+      {q:'Какие способы оплаты доступны?', a:'Мы принимаем: MBank, O!Dengi, Balance.kg, Элсом (QR-код), банковские карты: Оптима Банк, РСК Банк, Бакай Банк, Айыл Банк, Кыргызстан Банк. Наличные — в правлении.'},
+      {q:'Кто администратор системы «Мой Сад»?', a:'Администратор — Ахмедов Даниель. Телефон +996 555 000-000, email ahmedov@moysad.kg, Instagram @ahmed0vv99.'},
+      {q:'Как подать заявку на ремонт?', a:'В разделе «Заявки» нажмите «＋ Новая заявка», опишите проблему и выберите приоритет. Правление увидит её в течение дня.'},
+      {q:'Как голосовать на общем собрании?', a:'В разделе «Голосования» выберите активное голосование, отметьте вариант и нажмите «Проголосовать». Результаты видны в реальном времени.'},
+      {q:'Где скачать устав и документы?', a:'В разделе «Документы» нажмите «📥 Скачать» — файл .txt сохранится на устройство. Можно скачать «все документы» одним файлом.'},
+      {q:'Зачем опрос при оплате?', a:'Мы хотим сделать оплату удобнее. Опрос занимает 15 секунд, и ваш голос реально влияет на развитие сервиса.'},
+      {q:'Как работает маркетплейс?', a:'В разделе «Маркетплейс» садоводы публикуют объявления о продаже урожая, семян, инвентаря. Нажмите «＋ Добавить объявление».'}
+    ],
+    gallery: [
+      {id:'g1', title:'Наш сад весной', photo:IMG.gal1},
+      {id:'g2', title:'Участок №3 с прудом', photo:IMG.gal2},
+      {id:'g3', title:'Центральная аллея', photo:IMG.gal3},
+      {id:'g4', title:'Теплицы участка №5', photo:IMG.gal4},
+      {id:'g5', title:'Яблоневый сад', photo:IMG.gal5},
+      {id:'g6', title:'Цветник участка №4', photo:IMG.gal6},
+      {id:'g7', title:'Летний вид на сады', photo:IMG.gal7},
+      {id:'g8', title:'Домик на участке №1', photo:IMG.gal8}
+    ],
+    notifications: [
+      {id:'n1', title:'🔥 Новое входящее обращение', desc:'Айбек Мамытов хочет купить участок', time:'10 минут назад', icon:'🔥', read:false, target:'requests'},
+      {id:'n2', title:'💰 Оплата взноса', desc:'Даниель Токтогулов оплатил 12 000 сом через MBank', time:'2 часа назад', icon:'💰', read:false, target:'finance'},
+      {id:'n3', title:'📢 Важное объявление', desc:'Общее собрание садоводов 25 марта', time:'1 день назад', icon:'📢', read:false, target:'announcements'},
+      {id:'n4', title:'🗳️ Голосование', desc:'Ремонт центральной дороги — до 30 марта', time:'3 дня назад', icon:'🗳️', read:true, target:'voting'}
+    ]
+  };
+  localStorage.setItem('moysad', JSON.stringify(db));
+  localStorage.setItem('moysad_v', String(SEED_VERSION));
+}
+function db(){ seed(); return JSON.parse(localStorage.getItem('moysad')); }
+function saveDb(d){ localStorage.setItem('moysad', JSON.stringify(d)); }
+
+const $ = s => document.querySelector(s);
+const fmt = n => new Intl.NumberFormat('ru-RU').format(n) + ' сом';
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+const ROLE_NAMES = {admin:'Администратор', board:'Правление', accountant:'Бухгалтер', gardener:'Садовод'};
+const IG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>';
+
+let state = { user:null, view:'dashboard', map:null, plotFilter:'all' };
+let currentPayment = { charge:null, method:null, survey:{} };
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+function downloadFile(filename, content, type){
+  const blob = new Blob([content], {type:(type||'text/plain') + ';charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url), 200);
+  toast('✅ Файл скачан: ' + filename);
+}
+
+/* ==================== NOTIFICATIONS ==================== */
+function toggleNotifications(e){
+  e.stopPropagation();
+  const dd = $('#notifDropdown');
+  const d = db();
+  if (!dd.classList.contains('show')) {
+    dd.innerHTML = `
+      <div class="notif-head">
+        <span>🔔 Уведомления</span>
+        <button onclick="markAllRead(event)" style="font-size:11px;color:var(--forest);font-weight:600;padding:3px 8px;background:var(--inner);border-radius:6px">Прочитать все</button>
+      </div>
+      ${(d.notifications||[]).map(n=>`
+        <div class="notif-item ${n.read?'':'unread'}" onclick="openNotif('${n.id}')">
+          <div class="n-ico">${n.icon}</div>
+          <div style="flex:1;min-width:0">
+            <div class="n-title">${esc(n.title)}</div>
+            <div class="n-desc">${esc(n.desc)}</div>
+            <div class="n-time">${esc(n.time)}</div>
+          </div>
+        </div>
+      `).join('')}
+    `;
+  }
+  dd.classList.toggle('show');
+}
+function openNotif(id){
+  const d = db();
+  const n = d.notifications.find(x=>x.id===id);
+  if (!n) return;
+  n.read = true;
+  saveDb(d);
+  $('#notifDropdown').classList.remove('show');
+  updateBellBadge();
+  if (n.target) go(n.target);
+}
+function markAllRead(e){
+  e.stopPropagation();
+  const d = db();
+  (d.notifications||[]).forEach(n=>n.read=true);
+  saveDb(d);
+  $('#notifDropdown').classList.remove('show');
+  updateBellBadge();
+  toast('✅ Все уведомления прочитаны');
+}
+function updateBellBadge(){
+  const d = db();
+  const unread = (d.notifications||[]).filter(n=>!n.read).length;
+  const badge = $('#bellBadge');
+  if (unread > 0) { badge.textContent = unread; badge.style.display = 'block'; }
+  else { badge.style.display = 'none'; }
+}
+document.addEventListener('click', (e)=>{
+  const dd = $('#notifDropdown');
+  if (dd && dd.classList.contains('show') && !dd.contains(e.target) && !$('#bellBtn').contains(e.target)) {
+    dd.classList.remove('show');
+  }
+});
+
+/* ==================== AUTH ==================== */
+function doLogin(){
+  const login = $('#loginUser').value.trim();
+  const pass = $('#loginPass').value;
+  const d = db();
+  const u = d.users.find(x => x.login === login && x.password === pass);
+  if (!u) { alert('Неверный логин или пароль'); return; }
+  state.user = u;
+  localStorage.setItem('moysad_session', u.id);
+  showApp();
+}
+function logout(){
+  state.user = null;
+  localStorage.removeItem('moysad_session');
+  $('#app').style.display = 'none';
+  $('#login').style.display = 'flex';
+  $('#loginPass').value = '';
+}
+function showApp(){
+  $('#login').style.display = 'none';
+  $('#app').style.display = 'block';
+  $('#userName').textContent = state.user.name;
+  $('#userRole').textContent = ROLE_NAMES[state.user.role];
+  $('#avatar').textContent = state.user.name.split(' ').map(w=>w[0]).join('').slice(0,2);
+  renderNav();
+  renderFooter();
+  updateBellBadge();
+  state.view = 'dashboard';
+  render();
+}
+
+const NAV = [
+  {id:'dashboard', label:'Главная', roles:['admin','board','accountant','gardener']},
+  {id:'plots', label:'Участки', roles:['admin','board','accountant']},
+  {id:'cabinet', label:'Кабинет', roles:['gardener']},
+  {id:'finance', label:'Финансы', roles:['admin','accountant']},
+  {id:'requests', label:'Заявки', roles:['admin','board','accountant','gardener']},
+  {id:'map', label:'Карта', roles:['admin','board','accountant','gardener']},
+  {id:'announcements', label:'Объявления', roles:['admin','board','accountant','gardener']},
+  {id:'weather', label:'Погода', roles:['admin','board','accountant','gardener']},
+  {id:'market', label:'Маркетплейс', roles:['admin','board','accountant','gardener']},
+  {id:'voting', label:'Голосования', roles:['admin','board','accountant','gardener']},
+  {id:'documents', label:'Документы', roles:['admin','board','accountant','gardener']},
+  {id:'gallery', label:'Галерея', roles:['admin','board','accountant','gardener']},
+  {id:'faq', label:'FAQ', roles:['admin','board','accountant','gardener']},
+  {id:'contacts', label:'Контакты', roles:['admin','board','accountant','gardener']},
+  {id:'admin', label:'Админ', roles:['admin']}
+];
+function renderNav(){
+  $('#gnNav').innerHTML = NAV.filter(n=>n.roles.includes(state.user.role)).map(n=>{
+    let badge = '';
+    if (n.id === 'requests' && ['admin','board'].includes(state.user.role)) {
+      const d = db();
+      const cnt = d.requests.filter(r=>r.status==='incoming').length;
+      if (cnt > 0) badge = ` <span style="background:#9333ea;color:#fff;padding:1px 6px;border-radius:10px;font-size:10px;font-weight:700">${cnt}</span>`;
+    }
+    return `<div class="gn-nav-item ${n.id===state.view?'active':''}" onclick="go('${n.id}')">${n.label}${badge}</div>`;
+  }).join('');
+}
+function go(view){
+  state.view = view;
+  state.plotFilter = 'all';
+  $('#gnNav').classList.remove('open');
+  renderNav();
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderFooter(){
+  $('#footer').innerHTML = `
+    <div class="gn-footer-inner">
+      <div>
+        <h4>🌿 Мой Сад</h4>
+        <p>Информационная система управления садоводческим товариществом в Бишкеке. Участки, финансы, заявки, погода, маркетплейс и оплата через все банки КР.</p>
+      </div>
+      <div class="f-col">
+        <h5>Разделы</h5>
+        <a onclick="go('dashboard')">Главная</a>
+        <a onclick="go('plots')">Участки</a>
+        <a onclick="go('map')">Карта</a>
+        <a onclick="go('weather')">Погода</a>
+      </div>
+      <div class="f-col">
+        <h5>Сообщество</h5>
+        <a onclick="go('market')">Маркетплейс</a>
+        <a onclick="go('gallery')">Галерея</a>
+        <a onclick="go('faq')">FAQ</a>
+        <a onclick="go('contacts')">Контакты</a>
+      </div>
+      <div class="f-col">
+        <h5>Связь</h5>
+        <a href="tel:+996555000000">+996 555 000-000</a>
+        <a href="mailto:ahmedov@moysad.kg">ahmedov@moysad.kg</a>
+        <a href="https://instagram.com/ahmed0vv99" target="_blank">@ahmed0vv99</a>
+        <a>г. Бишкек, ул. Садовая</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 СНТ «Мой Сад» · Бишкек, Кыргызстан · Администратор: Ахмедов Даниель</span>
+      <span>Оплата: MBank · O!Dengi · Balance.kg · Элсом · Оптима · РСК · Бакай · Айыл · Кыргызстан</span>
+    </div>
+  `;
+}
+
+function render(){
+  const c = $('#content');
+  const views = {
+    dashboard: renderDashboard, plots: renderPlots, cabinet: renderCabinet,
+    finance: renderFinance, requests: renderRequests, map: renderMap,
+    announcements: renderAnnouncements, documents: renderDocuments,
+    voting: renderVoting, contacts: renderContacts, admin: renderAdmin,
+    weather: renderWeather, market: renderMarket, faq: renderFaq, gallery: renderGallery
+  };
+  (views[state.view] || renderDashboard)(c);
+}
+
+/* ==================== PAYMENT SYSTEM (NEW v4) ==================== */
+function payCharge(id){
+  const d = db();
+  const ch = d.charges.find(x=>x.id===id);
+  if (!ch) return;
+  currentPayment = {charge:ch, method:null, survey:{}};
+  openPaymentModal();
+}
+
+function openPaymentModal(){
+  const d = db();
+  const ch = currentPayment.charge;
+  const methods = d.paymentMethods || [];
+
+  openModal(`
+    <h2>💳 Оплата начисления</h2>
+    <div style="background:linear-gradient(135deg,var(--forest) 0%,var(--forest-light,#2e5d3d) 100%);padding:20px;border-radius:14px;margin-bottom:18px;color:#fff">
+      <div style="font-size:11px;opacity:.85;text-transform:uppercase;font-weight:700;letter-spacing:.6px;margin-bottom:5px">К оплате</div>
+      <div style="font-family:var(--font-serif);font-size:32px;font-weight:700;line-height:1.1">${fmt(ch.amount)}</div>
+      <div style="font-size:13px;opacity:.85;margin-top:6px">${esc(ch.type)} · период ${ch.period}</div>
+    </div>
+
+    <h3 style="font-family:var(--font-serif);color:var(--forest);font-size:16px;margin-bottom:12px">💳 Выберите способ оплаты</h3>
+    <div id="pmGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-bottom:18px">
+      ${methods.map(m => `
+        <div class="pay-method" id="pm_${m.id}" data-id="${m.id}" onclick="selectPaymentMethod('${m.id}')">
+          <div class="pm-icon">${m.icon}</div>
+          <div class="pm-name">${esc(m.name)}</div>
+          <div class="pm-type">${m.type==='qr'?'QR-код':m.type==='card'?'Карта':'Наличные'}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div id="paymentDetails"></div>
+
+    <div id="surveyBlock" style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border)">
+      <h3 style="font-family:var(--font-serif);color:var(--forest);font-size:16px;margin-bottom:14px">📋 Опрос</h3>
+      ${(d.paymentSurveys || []).map(s => renderSurveyItem(s)).join('')}
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn sec" onclick="closeModal()">Отмена</button>
+      <button class="btn" id="confirmPayBtn" onclick="submitPayment()" disabled>💳 Оплатить</button>
+    </div>
+  `);
+}
+
+function renderSurveyItem(s){
+  if (s.type === 'rating') {
+    return `
+      <div class="pay-survey-item">
+        <div class="pay-survey-q">${esc(s.question)} ${s.required?'<span class="req-star">*</span>':''}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap" id="rating_${s.id}">
+          ${[1,2,3,4,5].map(n => `
+            <button type="button" class="rating-btn" data-q="${s.id}" data-val="${n}" onclick="setRating('${s.id}',${n})">${n}★</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } else if (s.type === 'choice') {
+    return `
+      <div class="pay-survey-item">
+        <div class="pay-survey-q">${esc(s.question)} ${s.required?'<span class="req-star">*</span>':''}</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${s.options.map(o => `
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:13.5px;transition:.15s;background:#fff" onmouseover="this.style.borderColor='var(--forest)'" onmouseout="if(!this.querySelector('input').checked) this.style.borderColor='var(--border)'">
+              <input type="radio" name="survey_${s.id}" value="${esc(o)}" onchange="setSurveyChoice('${s.id}','${esc(o)}', this)" style="width:auto;accent-color:var(--forest);margin:0">
+              <span>${esc(o)}</span>
+            </label>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } else if (s.type === 'text') {
+    return `
+      <div class="pay-survey-item">
+        <div class="pay-survey-q">${esc(s.question)}</div>
+        <textarea rows="2" placeholder="Ваш комментарий..." oninput="setSurveyText('${s.id}', this.value)" style="width:100%"></textarea>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function selectPaymentMethod(id){
+  currentPayment.method = id;
+  document.querySelectorAll('.pay-method').forEach(el => {
+    if (el.dataset.id === id) el.classList.add('selected');
+    else el.classList.remove('selected');
+  });
+  renderPaymentDetails();
+  updatePayButton();
+}
+
+function renderPaymentDetails(){
+  const d = db();
+  const m = (d.paymentMethods || []).find(x => x.id === currentPayment.method);
+  const ch = currentPayment.charge;
+  const wrap = $('#paymentDetails');
+  if (!wrap) return;
+  if (!m) { wrap.innerHTML = ''; return; }
+
+  if (m.type === 'qr') {
+    const qrData = `MOYSAD|PAY|${ch.id}|${ch.amount}|${m.id}|${ch.period}`;
+    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(qrData)}&size=200x200&bgcolor=ffffff&color=1f472b&margin=4&qzone=1`;
+    wrap.innerHTML = `
+      <div class="pay-qr-wrap">
+        <div style="font-weight:700;color:var(--forest);font-size:15px;margin-bottom:4px">${m.icon} ${esc(m.name)}</div>
+        <div style="font-size:12px;color:var(--muted)">Отсканируйте QR-код в приложении</div>
+        <img src="${qrUrl}" alt="QR-код" onerror="this.style.display='none';document.getElementById('qrFallback').style.display='block'">
+        <div id="qrFallback" style="display:none;background:#fff;padding:30px;border-radius:10px;margin:10px auto;max-width:200px;color:var(--muted);font-size:13px">QR-код недоступен. Используйте номер ниже.</div>
+        <div style="font-family:'Courier New',monospace;font-size:17px;font-weight:700;color:var(--forest);margin-top:10px;letter-spacing:1px">${esc(m.number)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:6px">${esc(m.desc)}</div>
+        <div style="margin-top:12px;padding:8px 12px;background:#fff;border-radius:8px;display:inline-block;font-size:12px;color:var(--muted)">
+          Сумма: <b style="color:var(--forest)">${fmt(ch.amount)}</b>
+        </div>
+      </div>
+    `;
+  } else if (m.type === 'card') {
+    wrap.innerHTML = `
+      <div class="pay-bank-info">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:700;color:var(--forest);font-size:14.5px">
+          <span style="font-size:22px">${m.icon}</span>
+          <span>${esc(m.name)}</span>
+        </div>
+        <div class="pbi-label">Номер карты</div>
+        <div class="pbi-val">${esc(m.card)}</div>
+        <div style="margin-top:10px" class="pbi-label">Получатель</div>
+        <div style="font-weight:600;font-size:14px">${esc(m.recipient)}</div>
+        <div style="margin-top:10px" class="pbi-label">Назначение платежа</div>
+        <div style="font-size:13.5px">${esc(ch.type)} за ${ch.period}</div>
+        <div style="margin-top:10px" class="pbi-label">Сумма</div>
+        <div style="font-weight:700;font-size:16px;color:var(--forest)">${fmt(ch.amount)}</div>
+        <div style="margin-top:12px;background:#fef3c7;padding:10px 12px;border-radius:8px;font-size:12.5px;color:#92400e">
+          ⚠️ После перевода оплата подтвердится автоматически в течение 1 минуты (демо-режим)
+        </div>
+      </div>
+    `;
+  } else if (m.type === 'cash') {
+    wrap.innerHTML = `
+      <div class="pay-bank-info">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:700;color:var(--forest);font-size:14.5px">
+          <span style="font-size:22px">${m.icon}</span>
+          <span>Оплата наличными</span>
+        </div>
+        <div style="font-size:13.5px;line-height:1.9">
+          <b>Адрес правления:</b><br>
+          г. Бишкек, ул. Садовая<br><br>
+          <b>Режим работы:</b><br>
+          Пн–Пт: 9:00 – 18:00<br>
+          Сб: 10:00 – 15:00<br><br>
+          <b>Бухгалтер:</b> Даниель Ахмедов<br>
+          <b>Телефон:</b> +996 555 222-222<br><br>
+          <b>Сумма к оплате: ${fmt(ch.amount)}</b>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function setRating(sid, val){
+  if (!currentPayment.survey) currentPayment.survey = {};
+  currentPayment.survey[sid] = val;
+  document.querySelectorAll(`.rating-btn[data-q="${sid}"]`).forEach(b => {
+    const v = +b.dataset.val;
+    if (v <= val) b.classList.add('active');
+    else b.classList.remove('active');
+  });
+  updatePayButton();
+}
+
+function setSurveyChoice(sid, val, el){
+  if (!currentPayment.survey) currentPayment.survey = {};
+  currentPayment.survey[sid] = val;
+  document.querySelectorAll(`input[name="survey_${sid}"]`).forEach(inp => {
+    inp.closest('label').style.borderColor = inp.checked ? 'var(--forest)' : 'var(--border)';
+    inp.closest('label').style.background = inp.checked ? 'var(--sage-bg)' : '#fff';
+  });
+  updatePayButton();
+}
+
+function setSurveyText(sid, val){
+  if (!currentPayment.survey) currentPayment.survey = {};
+  currentPayment.survey[sid] = val;
+  updatePayButton();
+}
+
+function updatePayButton(){
+  const d = db();
+  const surveys = d.paymentSurveys || [];
+  const btn = $('#confirmPayBtn');
+  if (!btn) return;
+  const hasMethod = !!currentPayment.method;
+  const hasRequired = surveys.filter(s => s.required).every(s => currentPayment.survey && currentPayment.survey[s.id]);
+  btn.disabled = !(hasMethod && hasRequired);
+  btn.textContent = hasMethod && hasRequired ? '💳 Оплатить' : 'Выберите способ и заполните опрос';
+}
+
+function submitPayment(){
+  const d = db();
+  const ch = currentPayment.charge;
+  const m = (d.paymentMethods || []).find(x => x.id === currentPayment.method);
+  if (!ch || !m) return;
+  const btn = $('#confirmPayBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Обработка платежа...';
+
+  setTimeout(() => {
+    // save survey
+    d.surveys = d.surveys || [];
+    d.surveys.push({
+      id: uid('sv'),
+      chargeId: ch.id,
+      userId: state.user.id,
+      userName: state.user.name,
+      date: new Date().toISOString().slice(0,10),
+      answers: {...currentPayment.survey}
+    });
+
+    // update charge
+    ch.status = 'paid';
+    ch.paidDate = new Date().toISOString().slice(0,10);
+    ch.paidMethod = m.name;
+
+    // create payment record
+    d.payments.push({
+      id: uid('pay'),
+      chargeId: ch.id,
+      amount: ch.amount,
+      date: new Date().toISOString().slice(0,10),
+      method: m.name,
+      bank: m.id,
+      bankName: m.name,
+      survey: {...currentPayment.survey}
+    });
+
+    saveDb(d);
+    closeModal();
+    toast(`✅ Оплачено через ${m.name}!`);
+    currentPayment = {charge:null, method:null, survey:{}};
+    render();
+  }, 1200);
+}
+
+/* ==================== DASHBOARD ==================== */
+function renderDashboard(c){
+  const d = db();
+  const activePlots = d.plots.filter(p=>p.status==='active').length;
+  const totalPlots = d.plots.length;
+  const openReq = d.requests.filter(r=>r.status!=='done').length;
+
+  c.innerHTML = `
+    <div class="page-wrap">
+      <section class="hero">
+        <div class="hero-content">
+          <div class="hero-eyebrow">Добро пожаловать в СНТ «Мой Сад» · Бишкек</div>
+          <h1>Откройте для себя идеальный сад в самом сердце Бишкека</h1>
+          <p>Управляйте участком, оплачивайте взносы через MBank, O!Dengi, Оптима Банк — всё в одной системе.</p>
+          <div class="hero-actions">
+            <button class="btn white" onclick="go('${state.user.role==='gardener'?'cabinet':'plots'}')">Открыть участки</button>
+            <div class="hero-play" onclick="go('map')">
+              <div class="circle"><svg viewBox="0 0 24 24" fill="currentColor" style="width:14px;height:14px"><path d="M8 5v14l11-7z"/></svg></div>
+              Смотреть карту
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="hero-stats">
+        <div class="hero-stat-card"><div><div class="num">${totalPlots}</div><div class="lbl">Всего участков</div></div></div>
+        <div class="hero-stat-card"><div><div class="num">${activePlots}</div><div class="lbl">Активных садоводов</div></div></div>
+        <div class="hero-stat-card"><div><div class="num">${openReq}</div><div class="lbl">Открытых заявок</div></div></div>
+        <div class="hero-stat-card"><div><div class="num">4.9★</div><div class="lbl">Рейтинг товарищества</div></div></div>
+      </div>
+
+      <section class="why-section">
+        <div class="section-head">
+          <h2>Почему выбирают «Мой Сад»?</h2>
+          <p>Мы объединяем современные технологии и уют садоводства</p>
+        </div>
+        <div class="why-layout">
+          <div class="why-col">
+            <div class="why-item">
+              <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+              <div><h5>Прозрачный реестр участков</h5><p>Все данные о владельцах, площади и статусе — в одном месте.</p></div>
+            </div>
+            <div class="why-item">
+              <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+              <div><h5>Оплата через банки КР</h5><p>MBank, O!Dengi, Оптима, РСК, Бакай, Айыл — с QR-кодом.</p></div>
+            </div>
+          </div>
+          <div class="why-center">
+            <img src="https://images.unsplash.com/photo-1523712999610-f77fbcfc3843?w=600&q=80" alt="Растение">
+          </div>
+          <div class="why-col">
+            <div class="why-item">
+              <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M9 11l3 3L22 4"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg></div>
+              <div><h5>Заявки и обращения 24/7</h5><p>Сообщайте о проблемах — правление увидит мгновенно.</p></div>
+            </div>
+            <div class="why-item">
+              <div class="why-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+              <div><h5>Карта территории Бишкека</h5><p>Интерактивная карта с участками и инфраструктурой.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Наши любимые участки</h2>
+          <p>Лучшие участки товарищества</p>
+        </div>
+        <div class="pill-tabs">
+          <div class="pill-tab ${state.plotFilter==='all'?'active':''}" onclick="filterDashPlots('all', this)">Все участки</div>
+          <div class="pill-tab ${state.plotFilter==='active'?'active':''}" onclick="filterDashPlots('active', this)">Активные</div>
+          <div class="pill-tab ${state.plotFilter==='empty'?'active':''}" onclick="filterDashPlots('empty', this)">Свободные</div>
+        </div>
+        <div class="plants-grid" id="dashPlotsGrid">
+          ${d.plots.filter(p=>state.plotFilter==='all'||p.status===state.plotFilter).map(p=>plotCardHtml(p, d)).join('')}
+        </div>
+        <div style="text-align:center;margin-top:26px">
+          <button class="btn sec" onclick="go('${state.user.role==='gardener'?'cabinet':'plots'}')">Показать все участки →</button>
+        </div>
+      </section>
+
+      <section class="about-section" id="about">
+        <div class="about-grid">
+          <div class="about-visual">
+            <img src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=800&q=80" alt="СНТ Мой Сад">
+            <div class="about-badge">С 2020 года · Бишкек</div>
+          </div>
+          <div class="about-info">
+            <div class="eyebrow">О нас</div>
+            <h2>Кто мы и чем занимаемся</h2>
+            <p><b>СНТ «Мой Сад»</b> — современное садоводческое товарищество в Бишкеке, основанное в 2020 году. Объединяем более 500 семей. Наша миссия — создать уютное и безопасное пространство для садоводства.</p>
+            <div class="about-features">
+              <div><span class="chk">✓</span><span>Управление 8 участками</span></div>
+              <div><span class="chk">✓</span><span>Благоустройство территории</span></div>
+              <div><span class="chk">✓</span><span>Оплата через банки КР</span></div>
+              <div><span class="chk">✓</span><span>Прозрачные финансы</span></div>
+              <div><span class="chk">✓</span><span>Онлайн-голосования</span></div>
+              <div><span class="chk">✓</span><span>Поддержка 24/7</span></div>
+            </div>
+            <div class="about-stats">
+              <div><b>500+</b><span>Садоводов</span></div>
+              <div><b>8</b><span>Участков</span></div>
+              <div><b>4.9★</b><span>Рейтинг</span></div>
+              <div><b>2020</b><span>Год основания</span></div>
+            </div>
+            <div class="about-actions">
+              <button class="btn" onclick="showAboutMore()">Подробнее о нас</button>
+              <a class="btn outline" href="https://instagram.com/ahmed0vv99" target="_blank">${IG_ICON} @ahmed0vv99</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <h2>Новости и объявления</h2>
+          <p>Будьте в курсе событий</p>
+        </div>
+        <div class="blog-grid">
+          ${d.announcements.slice(0,4).map(a=>`
+            <div class="blog-card">
+              <div class="blog-img"><img src="${a.photo}" alt=""></div>
+              <div class="blog-meta">${a.important?'🔴 ВАЖНО · ':''}${a.date} · ${esc(a.author)}</div>
+              <h4>${esc(a.title)}</h4>
+              <p>${esc(a.body).slice(0,90)}...</p>
+              <button class="btn" onclick="viewAnnouncement('${a.id}')">Читать далее</button>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="cta-banner">
+        <h2>Получайте новости сада первыми</h2>
+        <p>Подпишитесь на уведомления о собраниях, заявках и событиях</p>
+        <div class="cta-form">
+          <input id="ctaInput" placeholder="Ваш email или телефон" value="${esc(state.user.email)}">
+          <button class="btn white" onclick="subscribeCTA()">Подписаться</button>
+        </div>
+      </section>
+    </div>
+  `;
+}
+function subscribeCTA(){
+  const val = $('#ctaInput').value.trim();
+  if (!val) { toast('Введите email или телефон'); return; }
+  const d = db();
+  d.subscribers = d.subscribers || [];
+  d.subscribers.push({value: val, date: new Date().toISOString().slice(0,10)});
+  saveDb(d);
+  toast('✅ Вы подписаны!');
+  $('#ctaInput').value = '';
+}
+function showAboutMore(){
+  openModal(`
+    <h2>Подробнее о СНТ «Мой Сад»</h2>
+    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80" style="width:100%;height:200px;object-fit:cover;border-radius:14px;margin-bottom:16px">
+    <div style="line-height:1.75;font-size:14px">
+      <p style="margin-bottom:14px"><b>СНТ «Мой Сад»</b> — современное садоводческое товарищество в Бишкеке. Работаем с 2020 года.</p>
+      <p style="margin-bottom:14px"><b>Наша миссия</b> — создать комфортное пространство для жизни и отдыха на природе.</p>
+      <h3 style="font-family:var(--font-serif);color:var(--forest);margin:18px 0 10px;font-size:17px">Что мы делаем</h3>
+      <ul style="padding-left:20px;line-height:1.9;color:var(--muted)">
+        <li>Обслуживаем дороги</li>
+        <li>Содержим водоснабжение и электросети</li>
+        <li>Вывоз ТБО и охрана</li>
+        <li>Субботники и благоустройство</li>
+        <li>Прозрачные финансы</li>
+        <li>Оплата через все банки КР</li>
+      </ul>
+      <h3 style="font-family:var(--font-serif);color:var(--forest);margin:18px 0 10px;font-size:17px">Контакты</h3>
+      <p style="line-height:2">
+        <b>Администратор:</b> Ахмедов Даниель<br>
+        <b>Телефон:</b> <a href="tel:+996555000000" style="color:var(--forest)">+996 555 000-000</a><br>
+        <b>Email:</b> <a href="mailto:ahmedov@moysad.kg" style="color:var(--forest)">ahmedov@moysad.kg</a><br>
+        <b>Instagram:</b> <a href="https://instagram.com/ahmed0vv99" target="_blank" style="color:#e1306c">@ahmed0vv99</a>
+      </p>
+    </div>
+    <div class="modal-actions">
+      <a class="btn outline" href="https://instagram.com/ahmed0vv99" target="_blank">${IG_ICON} Instagram</a>
+      <button class="btn" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+}
+function filterDashPlots(status, el){
+  state.plotFilter = status;
+  document.querySelectorAll('.pill-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const d = db();
+  const list = status === 'all' ? d.plots : d.plots.filter(p=>p.status===status);
+  $('#dashPlotsGrid').innerHTML = list.map(p=>plotCardHtml(p, d)).join('');
+}
+function plotCardHtml(p, d){
+  const owner = d.users.find(u=>u.id===p.ownerId);
+  const debt = d.charges.filter(ch=>ch.plotId===p.id && ch.status==='unpaid').reduce((s,ch)=>s+ch.amount,0);
+  const statusMap = {active:['b-green','Активен'], empty:['b-gray','Свободен'], sold:['b-blue','Продан']};
+  const [cls,txt] = statusMap[p.status] || ['b-gray',p.status];
+  const isFav = (d.favorites||[]).includes(p.id);
+  return `<div class="plant-card">
+    <div class="plant-inner">
+      <img src="${p.photo}" alt="Участок ${p.number}">
+      <div class="heart-btn ${isFav?'liked':''}" onclick="toggleFav('${p.id}')">♥</div>
+    </div>
+    <h4>Участок №${p.number}</h4>
+    <div class="sub">${esc(p.address)} · ${p.area} м²</div>
+    <div class="status-row">
+      <div>
+        <span class="badge ${cls}">${txt}</span>
+        ${debt>0?`<div class="price debt" style="margin-top:4px">Долг ${fmt(debt)}</div>`:''}
+      </div>
+      <button class="btn" onclick="viewPlot('${p.id}')">Подробнее</button>
+    </div>
+  </div>`;
+}
+function toggleFav(id){
+  const d = db();
+  d.favorites = d.favorites || [];
+  if (d.favorites.includes(id)) d.favorites = d.favorites.filter(x=>x!==id);
+  else d.favorites.push(id);
+  saveDb(d); render();
+}
+
+/* ==================== PLOTS ==================== */
+function renderPlots(c){
+  const d = db();
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Реестр</div>
+        <h1>Участки товарищества</h1>
+        <p>Всего участков: ${d.plots.length} · Бишкек</p>
+      </div>
+      <div class="toolbar">
+        <input id="plotSearch" placeholder="🔍 Поиск по номеру или владельцу..." oninput="renderPlotsList()">
+        <select id="plotStatus" onchange="renderPlotsList()">
+          <option value="">Все статусы</option>
+          <option value="active">Используется</option>
+          <option value="empty">Пустует</option>
+          <option value="sold">Продан</option>
+        </select>
+      </div>
+      <div id="plotsList" class="plants-grid"></div>
+    </div>
+  `;
+  renderPlotsList();
+}
+function renderPlotsList(){
+  const d = db();
+  const q = ($('#plotSearch')?.value || '').toLowerCase();
+  const st = $('#plotStatus')?.value || '';
+  const list = d.plots.filter(p=>{
+    if (st && p.status !== st) return false;
+    const owner = d.users.find(u=>u.id===p.ownerId);
+    const hay = (p.number + ' ' + (owner?.name||'') + ' ' + p.address).toLowerCase();
+    return hay.includes(q);
+  });
+  $('#plotsList').innerHTML = list.map(p=>plotCardHtml(p, d)).join('') ||
+    '<div class="empty" style="grid-column:1/-1">Ничего не найдено</div>';
+}
+
+function viewPlot(id){
+  const d = db();
+  const p = d.plots.find(x=>x.id===id);
+  const owner = d.users.find(u=>u.id===p.ownerId);
+  const charges = d.charges.filter(ch=>ch.plotId===id);
+  const payments = d.payments.filter(pay=>{
+    const ch = d.charges.find(x=>x.id===pay.chargeId);
+    return ch && ch.plotId === id;
+  });
+  const requests = d.requests.filter(r=>r.plotId===id);
+  const totalPaid = charges.filter(ch=>ch.status==='paid').reduce((s,ch)=>s+ch.amount,0);
+  const totalDebt = charges.filter(ch=>ch.status==='unpaid').reduce((s,ch)=>s+ch.amount,0);
+  const statusMap = {active:'Активен', empty:'Свободен', sold:'Продан'};
+
+  openModal(`
+    <h2>Участок №${p.number}</h2>
+    <img src="${p.photo}" style="width:100%;height:220px;object-fit:cover;border-radius:14px;margin-bottom:18px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px">
+      <div style="background:var(--inner);padding:12px;border-radius:10px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px">Площадь</div>
+        <div style="font-family:var(--font-serif);font-size:19px;color:var(--forest);font-weight:700">${p.area} м²</div>
+      </div>
+      <div style="background:var(--inner);padding:12px;border-radius:10px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px">Статус</div>
+        <div style="font-family:var(--font-serif);font-size:19px;color:var(--forest);font-weight:700">${statusMap[p.status]}</div>
+      </div>
+      <div style="background:var(--inner);padding:12px;border-radius:10px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px">Оплачено</div>
+        <div style="font-family:var(--font-serif);font-size:19px;color:#16a34a;font-weight:700">${fmt(totalPaid)}</div>
+      </div>
+      <div style="background:var(--inner);padding:12px;border-radius:10px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:4px">Долг</div>
+        <div style="font-family:var(--font-serif);font-size:19px;color:${totalDebt>0?'var(--red)':'var(--forest)'};font-weight:700">${fmt(totalDebt)}</div>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--font-serif);color:var(--forest);margin:18px 0 10px;font-size:17px">📋 Основная информация</h3>
+    <div style="line-height:1.9;font-size:14px;background:var(--inner);padding:14px;border-radius:10px">
+      <b>Адрес:</b> ${esc(p.address)}<br>
+      <b>Описание:</b> ${esc(p.description||'—')}<br>
+      <b>Год постройки:</b> ${p.yearBuilt||'—'}<br>
+      <b>Коммуникации:</b><br>
+      ${p.hasWater?'✅ Вода':'❌ Вода'} · ${p.hasElectricity?'✅ Электричество':'❌ Электричество'} · ${p.hasGas?'✅ Газ':'❌ Газ'}<br>
+      <b>Примечания:</b> ${esc(p.notes||'—')}
+    </div>
+
+    ${owner?`
+      <h3 style="font-family:var(--font-serif);color:var(--forest);margin:18px 0 10px;font-size:17px">👤 Владелец</h3>
+      <div style="background:var(--inner);padding:14px;border-radius:10px;line-height:1.9;font-size:14px">
+        <b>${esc(owner.name)}</b><br>
+        📞 <a href="tel:${owner.phone}" style="color:var(--forest)">${esc(owner.phone)}</a><br>
+        📧 <a href="mailto:${owner.email}" style="color:var(--forest)">${esc(owner.email)}</a><br>
+        ${owner.instagram?`📷 <a href="https://instagram.com/${owner.instagram}" target="_blank" style="color:#e1306c;font-weight:600">@${owner.instagram}</a>`:''}
+      </div>` : '<div style="background:#fef3c7;padding:14px;border-radius:10px;margin-top:14px"><b>⚠️ Участок свободен</b></div>'}
+
+    <h3 style="font-family:var(--font-serif);color:var(--forest);margin:18px 0 10px;font-size:17px">💰 Начисления (${charges.length})</h3>
+    ${charges.length?`<div class="table-wrap"><table><thead><tr><th>Тип</th><th>Сумма</th><th>Дата</th><th>Статус</th></tr></thead><tbody>
+      ${charges.map(ch=>`<tr><td>${esc(ch.type)}</td><td><b>${fmt(ch.amount)}</b></td><td>${ch.date}</td>
+      <td><span class="badge ${ch.status==='paid'?'b-green':'b-red'}">${ch.status==='paid'?'Оплачено':'Не оплачено'}</span></td></tr>`).join('')}
+    </tbody></table></div>`:'<div class="empty" style="padding:20px">Нет начислений</div>'}
+
+    ${payments.length?`
+    <h3 style="font-family:var(--font-serif);color:var(--forest);margin:18px 0 10px;font-size:17px">🧾 История платежей</h3>
+    <div class="table-wrap"><table><thead><tr><th>Дата</th><th>Сумма</th><th>Способ</th></tr></thead><tbody>
+      ${payments.map(pay=>`<tr><td>${pay.date}</td><td><b>${fmt(pay.amount)}</b></td><td>${esc(pay.method)}</td></tr>`).join('')}
+    </tbody></table></div>`:''}
+
+    ${requests.length?`
+    <h3 style="font-family:var(--font-serif);color:var(--forest);margin:18px 0 10px;font-size:17px">📝 Заявки (${requests.length})</h3>
+    ${requests.map(r=>`<div style="background:var(--inner);padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:13px">
+      <b>${esc(r.title)}</b> <span class="badge ${r.status==='done'?'b-green':r.status==='in_progress'?'b-blue':'b-orange'}" style="margin-left:6px">${r.status==='done'?'Выполнена':r.status==='in_progress'?'В работе':'Новая'}</span>
+    </div>`).join('')}`:''}
+
+    <div class="modal-actions">
+      <button class="btn outline" onclick="downloadPlotPassport('${p.id}')">📥 Скачать паспорт</button>
+      <button class="btn sec" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+}
+function downloadPlotPassport(id){
+  const d = db();
+  const p = d.plots.find(x=>x.id===id);
+  const owner = d.users.find(u=>u.id===p.ownerId);
+  const charges = d.charges.filter(ch=>ch.plotId===id);
+  let txt = `ПАСПОРТ УЧАСТКА №${p.number}\nСНТ «Мой Сад» · г. Бишкек\nДата: ${new Date().toLocaleString('ru-RU')}\n\n${'='.repeat(50)}\n\n`;
+  txt += `Номер: ${p.number}\nАдрес: ${p.address}\nПлощадь: ${p.area} м²\nСтатус: ${p.status}\n`;
+  txt += `Описание: ${p.description||'—'}\nГод постройки: ${p.yearBuilt||'—'}\n`;
+  txt += `Коммуникации: вода=${p.hasWater?'✓':'✗'}, электричество=${p.hasElectricity?'✓':'✗'}, газ=${p.hasGas?'✓':'✗'}\n`;
+  txt += `\nВЛАДЕЛЕЦ\n`;
+  if (owner) txt += `ФИО: ${owner.name}\nТелефон: ${owner.phone}\nEmail: ${owner.email}\n`;
+  else txt += `Свободен\n`;
+  txt += `\nНАЧИСЛЕНИЯ\n`;
+  charges.forEach(ch => { txt += `- ${ch.type} | ${ch.period} | ${ch.amount} сом | ${ch.date} | ${ch.status==='paid'?'ОПЛАЧЕНО':'К ОПЛАТЕ'}\n`; });
+  txt += `\nАдминистратор: Ахмедов Даниель · @ahmed0vv99\n`;
+  downloadFile(`uchastok_${p.number}_${new Date().toISOString().slice(0,10)}.txt`, txt);
+}
+
+/* ==================== CABINET ==================== */
+function renderCabinet(c){
+  const d = db();
+  const plot = d.plots.find(p=>p.id===state.user.plotId);
+  const charges = d.charges.filter(ch=>ch.plotId===state.user.plotId);
+  const payments = d.payments.filter(pay=>{
+    const ch = d.charges.find(x=>x.id===pay.chargeId);
+    return ch && ch.plotId === state.user.plotId;
+  });
+  const totalDebt = charges.filter(ch=>ch.status==='unpaid').reduce((s,ch)=>s+ch.amount,0);
+
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Личный кабинет</div>
+        <h1>${esc(state.user.name)}</h1>
+        <p>Ваш профиль и данные по участку</p>
+      </div>
+
+      <div class="hero-stats" style="margin:0 0 24px;padding:0;max-width:none">
+        <div class="hero-stat-card"><div><div class="num">${plot?'№'+plot.number:'—'}</div><div class="lbl">Мой участок</div></div></div>
+        <div class="hero-stat-card"><div><div class="num">${plot?plot.area+' м²':'—'}</div><div class="lbl">Площадь</div></div></div>
+        <div class="hero-stat-card"><div><div class="num" style="color:${totalDebt>0?'var(--red)':'var(--forest)'}">${fmt(totalDebt)}</div><div class="lbl">Мой долг</div></div></div>
+        <div class="hero-stat-card"><div><div class="num">${d.requests.filter(r=>r.userId===state.user.id && r.status!=='done').length}</div><div class="lbl">Моих заявок</div></div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>👤 Мои данные</h3>
+          <div style="line-height:2;font-size:14px">
+            <b>ФИО:</b> ${esc(state.user.name)}<br>
+            <b>Телефон:</b> ${esc(state.user.phone)}<br>
+            <b>Email:</b> ${esc(state.user.email)}<br>
+            <b>Логин:</b> ${esc(state.user.login)}<br>
+            ${state.user.instagram?`<b>Instagram:</b> <a href="https://instagram.com/${state.user.instagram}" target="_blank" style="color:#e1306c;font-weight:600;text-decoration:none">@${state.user.instagram}</a>`:''}
+          </div>
+        </div>
+        <div class="card">
+          <h3>🏡 Мой участок</h3>
+          ${plot?`<img src="${plot.photo}" style="width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:12px">
+          <div style="line-height:1.9;font-size:14px">
+            <b>Номер:</b> №${plot.number}<br>
+            <b>Адрес:</b> ${esc(plot.address)}<br>
+            <b>Площадь:</b> ${plot.area} м²<br>
+            <button class="btn sm sec" style="margin-top:10px" onclick="viewPlot('${plot.id}')">Подробнее →</button>
+          </div>`:'<div class="empty">Участок не привязан</div>'}
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>💰 Мои начисления</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Нажмите «Оплатить» — выберите способ оплаты (MBank, O!Dengi, банки КР) и заполните короткий опрос</p>
+        ${charges.length?`<div class="table-wrap"><table>
+          <thead><tr><th>Тип</th><th>Период</th><th>Сумма</th><th>Дата</th><th>Статус</th><th></th></tr></thead>
+          <tbody>${charges.map(ch=>`<tr>
+            <td>${esc(ch.type)}</td><td>${ch.period}</td><td><b>${fmt(ch.amount)}</b></td><td>${ch.date}</td>
+            <td><span class="badge ${ch.status==='paid'?'b-green':'b-red'}">${ch.status==='paid'?'Оплачено':'Не оплачено'}</span></td>
+            <td>${ch.status==='unpaid'?`<button class="btn sm" onclick="payCharge('${ch.id}')">💳 Оплатить</button>`:'✅'}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`:'<div class="empty">Нет начислений</div>'}
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>🧾 История платежей</h3>
+        ${payments.length?`<div class="table-wrap"><table>
+          <thead><tr><th>Дата</th><th>Сумма</th><th>Способ оплаты</th></tr></thead>
+          <tbody>${payments.map(p=>`<tr><td>${p.date}</td><td><b>${fmt(p.amount)}</b></td><td><span class="badge b-green">${esc(p.method)}</span></td></tr>`).join('')}</tbody>
+        </table></div>`:'<div class="empty">Платежей пока нет</div>'}
+        <button class="btn sec sm" style="margin-top:12px" onclick="downloadMyStatement()">📥 Скачать выписку</button>
+      </div>
+    </div>
+  `;
+}
+function downloadMyStatement(){
+  const d = db();
+  const plot = d.plots.find(p=>p.id===state.user.plotId);
+  const charges = d.charges.filter(ch=>ch.plotId===state.user.plotId);
+  let txt = `ВЫПИСКА ПО ЛИЦЕВОМУ СЧЁТУ\nСадовод: ${state.user.name}\nУчасток: №${plot?.number||'—'}\nДата: ${new Date().toLocaleString('ru-RU')}\n\n${'='.repeat(50)}\n\n`;
+  let total = 0, paid = 0;
+  charges.forEach(ch => {
+    txt += `${ch.date} | ${ch.type} | ${ch.period} | ${ch.amount} сом | ${ch.status==='paid'?'ОПЛАЧЕНО ('+ (ch.paidMethod||'—') +')':'К ОПЛАТЕ'}\n`;
+    total += ch.amount;
+    if (ch.status==='paid') paid += ch.amount;
+  });
+  txt += `\nИТОГО: ${total} сом\nОПЛАЧЕНО: ${paid} сом\nДОЛГ: ${total-paid} сом\n\nАдминистратор: Ахмедов Даниель · @ahmed0vv99\n`;
+  downloadFile(`vypiska_${state.user.login}_${new Date().toISOString().slice(0,10)}.txt`, txt);
+}
+
+/* ==================== FINANCE ==================== */
+function renderFinance(c){
+  const d = db();
+  const totalCharged = d.charges.reduce((s,ch)=>s+ch.amount,0);
+  const totalPaid = d.charges.filter(ch=>ch.status==='paid').reduce((s,ch)=>s+ch.amount,0);
+  const totalDebt = totalCharged - totalPaid;
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Финансы</div>
+        <h1>Финансы товарищества</h1>
+        <p>Начисления, платежи и задолженности · Бухгалтер: Даниель Ахмедов</p>
+      </div>
+      <div class="grid-4" style="margin-bottom:24px">
+        ${statBox('Начислено', fmt(totalCharged), 'Всего')}
+        ${statBox('Оплачено', fmt(totalPaid), 'Поступило')}
+        ${statBox('Задолженность', fmt(totalDebt), 'К оплате')}
+        ${statBox('Платежей', d.payments.length, 'Транзакций')}
+      </div>
+      <div class="toolbar">
+        <button class="btn" onclick="downloadFinanceCSV()">📥 Скачать отчёт (CSV)</button>
+        <button class="btn sec" onclick="downloadFinanceTXT()">📄 Скачать отчёт (TXT)</button>
+      </div>
+      <div class="card">
+        <h3>📋 Все начисления</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Участок</th><th>Тип</th><th>Период</th><th>Сумма</th><th>Дата</th><th>Статус</th><th></th></tr></thead>
+          <tbody>${d.charges.map(ch=>{
+            const p = d.plots.find(x=>x.id===ch.plotId);
+            return `<tr>
+              <td><b>№${p?.number||'?'}</b></td><td>${esc(ch.type)}</td><td>${ch.period}</td>
+              <td><b>${fmt(ch.amount)}</b></td><td>${ch.date}</td>
+              <td><span class="badge ${ch.status==='paid'?'b-green':'b-red'}">${ch.status==='paid'?'Оплачено':'Не оплачено'}</span></td>
+              <td>${ch.status==='unpaid'?`<button class="btn sm" onclick="payCharge('${ch.id}')">💳 Оплатить</button>`:'✅'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h3>🧾 Последние платежи</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Дата</th><th>Сумма</th><th>Способ оплаты</th><th>Банк</th></tr></thead>
+          <tbody>${d.payments.map(p=>{
+            const ch = d.charges.find(x=>x.id===p.chargeId);
+            const plot = ch?d.plots.find(x=>x.id===ch.plotId):null;
+            return `<tr>
+              <td>${p.date}</td><td><b>${fmt(p.amount)}</b></td>
+              <td><span class="badge b-green">${esc(p.method)}</span></td>
+              <td>${plot?`участок №${plot.number}`:'—'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>
+      <div class="card" style="margin-top:20px">
+        <h3>➕ Добавить начисление</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:12px;align-items:end">
+          <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Участок</label>
+            <select id="finPlot">${d.plots.map(p=>`<option value="${p.id}">№${p.number}</option>`).join('')}</select></div>
+          <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Тип</label>
+            <select id="finType"><option>Членский взнос</option><option>Целевой взнос</option><option>Электроэнергия</option><option>Вода</option><option>Штраф</option></select></div>
+          <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Период</label><input id="finPeriod" value="2026"></div>
+          <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Сумма, сом</label><input id="finAmount" type="number" value="12000"></div>
+          <button class="btn" onclick="addCharge()">Добавить</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function downloadFinanceCSV(){
+  const d = db();
+  let csv = '\uFEFF';
+  csv += 'Участок,Владелец,Тип,Период,Сумма (сом),Дата,Статус,Способ оплаты\n';
+  d.charges.forEach(ch => {
+    const p = d.plots.find(x=>x.id===ch.plotId);
+    const owner = d.users.find(u=>u.id===p?.ownerId);
+    csv += `"№${p?.number||''}","${owner?.name||''}","${ch.type}","${ch.period}",${ch.amount},${ch.date},"${ch.status==='paid'?'Оплачено':'Не оплачено'}","${ch.paidMethod||'—'}"\n`;
+  });
+  const totalCharged = d.charges.reduce((s,ch)=>s+ch.amount,0);
+  const totalPaid = d.charges.filter(ch=>ch.status==='paid').reduce((s,ch)=>s+ch.amount,0);
+  csv += `\n"ИТОГО","","","",${totalCharged},,,\n"ОПЛАЧЕНО","","","",${totalPaid},,,\n"ДОЛГ","","","",${totalCharged-totalPaid},,,\n`;
+  downloadFile(`finance_${new Date().toISOString().slice(0,10)}.csv`, csv, 'text/csv');
+}
+function downloadFinanceTXT(){
+  const d = db();
+  const totalCharged = d.charges.reduce((s,ch)=>s+ch.amount,0);
+  const totalPaid = d.charges.filter(ch=>ch.status==='paid').reduce((s,ch)=>s+ch.amount,0);
+  let txt = `ФИНАНСОВЫЙ ОТЧЁТ\nСНТ «Мой Сад» · г. Бишкек\nДата: ${new Date().toLocaleString('ru-RU')}\n\n${'='.repeat(50)}\n\n`;
+  txt += `Начислено: ${totalCharged} сом\nОплачено: ${totalPaid} сом\nДолг: ${totalCharged-totalPaid} сом\n\n`;
+  d.charges.forEach(ch => {
+    const p = d.plots.find(x=>x.id===ch.plotId);
+    txt += `№${p?.number||'?'} | ${ch.type} | ${ch.period} | ${ch.amount} сом | ${ch.date} | ${ch.status==='paid'?'ОПЛАЧЕНО через '+(ch.paidMethod||'—'):'К ОПЛАТЕ'}\n`;
+  });
+  txt += `\n${'='.repeat(50)}\n\nПЛАТЕЖИ:\n`;
+  d.payments.forEach(p => {
+    txt += `${p.date} | ${p.amount} сом | ${p.method}\n`;
+  });
+  txt += `\nБухгалтер: Даниель Ахмедов · Администратор: Ахмедов Даниель (@ahmed0vv99)\n`;
+  downloadFile(`finance_${new Date().toISOString().slice(0,10)}.txt`, txt);
+}
+function statBox(lbl,val,sub){ return `<div class="stat-box"><div class="s-lbl">${lbl}</div><div class="s-val">${esc(String(val))}</div><div class="s-sub">${sub}</div></div>`; }
+function markPaid(id){
+  const d = db();
+  const ch = d.charges.find(x=>x.id===id);
+  ch.status = 'paid';
+  ch.paidDate = new Date().toISOString().slice(0,10);
+  ch.paidMethod = 'Наличные (правление)';
+  d.payments.push({id:uid('pay'), chargeId:id, amount:ch.amount, date:new Date().toISOString().slice(0,10), method:'Наличные (правление)', bank:'cash', bankName:'Наличные'});
+  saveDb(d); toast('✅ Отмечено как оплачено'); render();
+}
+function addCharge(){
+  const d = db();
+  const amount = +$('#finAmount').value;
+  if (!amount || amount<=0) { toast('Введите корректную сумму'); return; }
+  d.charges.push({id:uid('c'), plotId:$('#finPlot').value, type:$('#finType').value, amount, date:new Date().toISOString().slice(0,10), status:'unpaid', period:$('#finPeriod').value});
+  saveDb(d); toast('✅ Начисление добавлено'); render();
+}
+
+/* ==================== REQUESTS ==================== */
+function renderRequests(c){
+  const d = db();
+  const canManage = ['admin','board'].includes(state.user.role);
+  const incoming = canManage ? d.requests.filter(r=>r.userId===null && r.status==='incoming').length : 0;
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Обращения</div>
+        <h1>Заявки садоводов</h1>
+        <p>${incoming>0 && canManage ? `<span style="color:var(--purple);font-weight:700">🔥 ${incoming} новых входящих</span> · ` : ''}Управляйте заявками</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn" onclick="newRequestModal()">＋ Новая заявка</button>
+        <button class="btn amber" onclick="publicRequestModal()">📨 Входящее обращение</button>
+        <select id="reqStatus" onchange="renderRequestsList()">
+          <option value="">Все статусы</option>
+          <option value="incoming">🔥 Входящие</option>
+          <option value="new">Новые</option>
+          <option value="in_progress">В работе</option>
+          <option value="done">Выполненные</option>
+        </select>
+      </div>
+      <div id="reqList"></div>
+    </div>
+  `;
+  renderRequestsList();
+}
+function renderRequestsList(){
+  const d = db();
+  const canManage = ['admin','board'].includes(state.user.role);
+  const st = $('#reqStatus')?.value || '';
+  let list;
+  if (state.user.role === 'gardener') list = d.requests.filter(r=>r.userId===state.user.id);
+  else list = d.requests;
+  if (st) list = list.filter(r=>r.status===st);
+  list = [...list].sort((a,b) => (b.status==='incoming'?1:0) - (a.status==='incoming'?1:0));
+  const statusMap = {incoming:['b-purple','Входящее'], new:['b-orange','Новая'], in_progress:['b-blue','В работе'], done:['b-green','Выполнена']};
+  const prioTxt = {high:'Высокий', med:'Средний', low:'Низкий'};
+  $('#reqList').innerHTML = list.map(r=>{
+    const [cls,txt] = statusMap[r.status];
+    const p = d.plots.find(x=>x.id===r.plotId);
+    const isIncoming = r.status === 'incoming';
+    return `<div class="req-card p-${r.priority} ${isIncoming?'incoming':''}">
+      ${isIncoming?'<div class="incoming-badge">🔥 ВХОДЯЩЕЕ</div>':''}
+      <h4>${esc(r.title)}</h4>
+      <p>${esc(r.description)}</p>
+      <div class="req-meta">
+        ${isIncoming?`
+          <span class="guest-tag">👤 ${esc(r.guestName)}</span>
+          <span>📞 ${esc(r.guestPhone)}</span>
+          <span>📥 ${esc(r.guestSource)}</span>
+        `:''}
+        ${p?`<span>🏡 Участок №${p?.number||'?'}</span>`:''}
+        <span>📅 ${r.createdAt}</span>
+        <span>⚡ ${prioTxt[r.priority]||r.priority}</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="badge ${cls}">${txt}</span>
+        ${canManage && isIncoming?`<button class="btn sm" onclick="acceptIncoming('${r.id}')">✅ Принять</button>`:''}
+        ${canManage && !isIncoming?`
+          <select onchange="updateReqStatus('${r.id}', this.value)" style="width:auto;padding:6px 10px;font-size:12px">
+            <option value="new" ${r.status==='new'?'selected':''}>Новая</option>
+            <option value="in_progress" ${r.status==='in_progress'?'selected':''}>В работе</option>
+            <option value="done" ${r.status==='done'?'selected':''}>Выполнена</option>
+          </select>
+        `:''}
+      </div>
+    </div>`;
+  }).join('') || '<div class="empty">Заявок нет</div>';
+}
+function acceptIncoming(id){
+  const d = db();
+  const r = d.requests.find(x=>x.id===id);
+  r.status = 'new';
+  r.assignedTo = 'Правление';
+  saveDb(d); toast('✅ Заявка принята'); render(); renderNav();
+}
+function updateReqStatus(id, status){
+  const d = db();
+  const r = d.requests.find(x=>x.id===id);
+  r.status = status;
+  if (status==='in_progress' && !r.assignedTo) r.assignedTo = 'Бригада №1';
+  saveDb(d); renderRequestsList();
+}
+function newRequestModal(){
+  openModal(`
+    <h2>Новая заявка</h2>
+    <div class="field"><label>Заголовок</label><input id="nrTitle" placeholder="Кратко опишите проблему"></div>
+    <div class="field"><label>Описание</label><textarea id="nrDesc" rows="4"></textarea></div>
+    <div class="field"><label>Приоритет</label>
+      <select id="nrPrio"><option value="low">Низкий</option><option value="med" selected>Средний</option><option value="high">Высокий</option></select></div>
+    <div class="modal-actions">
+      <button class="btn sec" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="createRequest()">Отправить</button>
+    </div>
+  `);
+}
+function createRequest(){
+  const d = db();
+  const title = $('#nrTitle').value.trim();
+  const desc = $('#nrDesc').value.trim();
+  if (!title || !desc) { toast('Заполните поля'); return; }
+  const plotId = state.user.plotId || d.plots[0].id;
+  d.requests.push({id:uid('r'), plotId, userId:state.user.id, title, description:desc, status:'new', priority:$('#nrPrio').value, createdAt:new Date().toISOString().slice(0,10), assignedTo:''});
+  saveDb(d); closeModal(); toast('✅ Заявка отправлена'); render();
+}
+function publicRequestModal(){
+  openModal(`
+    <h2>📨 Входящее обращение (от гостя)</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Имитация обращения от человека, который звонит, пишет в Instagram или на сайт</p>
+    <div class="field"><label>Имя</label><input id="grName" placeholder="Айбек Мамытов"></div>
+    <div class="field"><label>Телефон</label><input id="grPhone" placeholder="+996 700 123-456"></div>
+    <div class="field"><label>Источник</label>
+      <select id="grSource"><option>Телефон</option><option>Instagram</option><option>Сайт</option><option>Telegram</option><option>Лично</option></select></div>
+    <div class="field"><label>Заголовок</label><input id="grTitle"></div>
+    <div class="field"><label>Описание</label><textarea id="grDesc" rows="3"></textarea></div>
+    <div class="field"><label>Приоритет</label>
+      <select id="grPrio"><option value="low">Низкий</option><option value="med" selected>Средний</option><option value="high">Высокий</option></select></div>
+    <div class="modal-actions">
+      <button class="btn sec" onclick="closeModal()">Отмена</button>
+      <button class="btn amber" onclick="createIncoming()">Зарегистрировать</button>
+    </div>
+  `);
+}
+function createIncoming(){
+  const d = db();
+  const name = $('#grName').value.trim();
+  const phone = $('#grPhone').value.trim();
+  const title = $('#grTitle').value.trim();
+  const desc = $('#grDesc').value.trim();
+  if (!name || !phone || !title) { toast('Заполните имя, телефон и заголовок'); return; }
+  d.requests.push({id:uid('r'), plotId:null, userId:null, guestName:name, guestPhone:phone, guestSource:$('#grSource').value, title, description:desc, status:'incoming', priority:$('#grPrio').value, createdAt:new Date().toISOString().slice(0,10), assignedTo:''});
+  saveDb(d); closeModal(); toast('✅ Обращение зарегистрировано'); render(); renderNav();
+}
+
+/* ==================== MAP ==================== */
+function renderMap(c){
+  const d = db();
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Карта</div>
+        <h1>Карта территории · Бишкек</h1>
+        <p>Интерактивная карта участков СНТ «Мой Сад»</p>
+      </div>
+      <div class="map-layout">
+        <div id="map"></div>
+        <div class="map-side" id="mapSide">
+          ${d.plots.map(p=>{
+            const owner = d.users.find(u=>u.id===p.ownerId);
+            return `<div class="map-item" onclick="focusPlot('${p.id}')">
+              <img src="${p.photo}" alt="">
+              <div>
+                <div class="mi-num">Участок №${p.number}</div>
+                <div class="mi-addr">${esc(p.address)}</div>
+                <div style="font-size:11px;color:var(--muted)">${owner?esc(owner.name):'Свободен'}</div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px">
+        <span><span class="badge b-green">●</span> Используется</span>
+        <span><span class="badge b-gray">●</span> Пустует</span>
+        <span><span class="badge b-blue">●</span> Продан</span>
+      </div>
+    </div>
+  `;
+  setTimeout(()=>{
+    if (state.map) { state.map.remove(); state.map = null; }
+    const map = L.map('map').setView([42.8455, 74.5780], 16);
+    state.map = map;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OpenStreetMap · Бишкек'}).addTo(map);
+    const colors = {active:'#1f472b', empty:'#94ab99', sold:'#2b6cb0'};
+    state._markers = {};
+    d.plots.forEach(p=>{
+      const owner = d.users.find(u=>u.id===p.ownerId);
+      const icon = L.divIcon({
+        className:'',
+        html:`<div style="background:${colors[p.status]};color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3);font-family:'Plus Jakarta Sans',sans-serif">${p.number}</div>`,
+        iconSize:[34,34], iconAnchor:[17,17]
+      });
+      const marker = L.marker([p.lat, p.lng], {icon}).addTo(map);
+      marker.bindPopup(`
+        <div style="width:210px;font-family:'Plus Jakarta Sans',sans-serif">
+          <img src="${p.photo}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px">
+          <b style="font-size:14px;color:#1f472b">Участок №${p.number}</b><br>
+          <span style="color:#647568;font-size:12px">${esc(p.address)}</span><br>
+          ${p.area} м²<br>
+          ${owner?`<b>Владелец:</b> ${esc(owner.name)}<br>`:'<i>Нет владельца</i><br>'}
+          <a href="#" onclick="viewPlot('${p.id}');return false;" style="color:#1f472b;font-weight:700;text-decoration:none">Подробнее →</a>
+        </div>
+      `);
+      state._markers[p.id] = marker;
+    });
+  }, 60);
+}
+function focusPlot(id){
+  if (!state.map || !state._markers) return;
+  const m = state._markers[id];
+  if (m) { state.map.setView(m.getLatLng(), 18); m.openPopup(); }
+}
+
+/* ==================== ANNOUNCEMENTS ==================== */
+function renderAnnouncements(c){
+  const d = db();
+  const canCreate = ['admin','board'].includes(state.user.role);
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Новости</div>
+        <h1>Объявления товарищества</h1>
+        <p>Важная информация и события СНТ «Мой Сад»</p>
+      </div>
+      ${canCreate?`<div class="toolbar"><button class="btn" onclick="newAnnModal()">＋ Новое объявление</button></div>`:''}
+      <div class="blog-grid">
+        ${d.announcements.map(a=>`
+          <div class="blog-card">
+            <div class="blog-img"><img src="${a.photo}" alt=""></div>
+            <div class="blog-meta">${a.important?'🔴 ВАЖНО · ':''}${a.date} · ${esc(a.author)}</div>
+            <h4>${esc(a.title)}</h4>
+            <p>${esc(a.body).slice(0,90)}...</p>
+            <button class="btn" onclick="viewAnnouncement('${a.id}')">Читать далее</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+function viewAnnouncement(id){
+  const d = db();
+  const a = d.announcements.find(x=>x.id===id);
+  if (!a) return;
+  openModal(`
+    <h2>${esc(a.title)}</h2>
+    <img src="${a.photo}" style="width:100%;height:200px;object-fit:cover;border-radius:14px;margin-bottom:16px">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">
+      ${a.important?'<span class="badge b-red" style="margin-right:8px">🔴 ВАЖНО</span>':''}
+      📅 ${a.date} · ✍️ ${esc(a.author)}
+    </div>
+    <div style="line-height:1.75;font-size:14.5px;white-space:pre-wrap">${esc(a.body)}</div>
+    <div class="modal-actions">
+      <button class="btn outline" onclick="downloadAnnouncement('${a.id}')">📥 Скачать</button>
+      <button class="btn" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+}
+function downloadAnnouncement(id){
+  const d = db();
+  const a = d.announcements.find(x=>x.id===id);
+  let txt = `ОБЪЯВЛЕНИЕ\nСНТ «Мой Сад» · г. Бишкек\n\nДата: ${a.date}\nАвтор: ${a.author}\nПриоритет: ${a.important?'ВАЖНО':'Обычное'}\n\n${'='.repeat(50)}\n\n${a.title}\n\n${a.body}\n\n${'='.repeat(50)}\n\nАдминистратор: Ахмедов Даниель · @ahmed0vv99\n`;
+  downloadFile(`obyavlenie_${a.id}_${a.date}.txt`, txt);
+}
+function newAnnModal(){
+  openModal(`
+    <h2>Новое объявление</h2>
+    <div class="field"><label>Заголовок</label><input id="naTitle"></div>
+    <div class="field"><label>Текст</label><textarea id="naBody" rows="4"></textarea></div>
+    <div class="field"><label>Фото (URL)</label><input id="naPhoto" placeholder="https://..."></div>
+    <div class="field"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="naImportant" style="width:auto"> Важное</label></div>
+    <div class="modal-actions">
+      <button class="btn sec" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="createAnn()">Опубликовать</button>
+    </div>
+  `);
+}
+function createAnn(){
+  const d = db();
+  const title = $('#naTitle').value.trim();
+  const body = $('#naBody').value.trim();
+  if (!title || !body) { toast('Заполните поля'); return; }
+  d.announcements.unshift({id:uid('a'), title, body, date:new Date().toISOString().slice(0,10), author: ROLE_NAMES[state.user.role], important: $('#naImportant').checked, photo: $('#naPhoto').value.trim() || 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&q=80'});
+  saveDb(d); closeModal(); toast('✅ Опубликовано'); render();
+}
+
+/* ==================== WEATHER ==================== */
+function renderWeather(c){
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const now = new Date();
+  const monthIdx = now.getMonth();
+  const seasonalData = [
+    {works:[{i:'✂️',t:'Обрезка деревьев',d:'Формирующая обрезка яблонь, груш, слив'},{i:'🏠',t:'Осмотр теплиц',d:'Проверить целостность поликарбоната'},{i:'🌱',t:'Закупка семян',d:'Составить план посадок, купить семена'}]},
+    {works:[{i:'✂️',t:'Продолжить обрезку',d:'Завершить обрезку'},{i:'🌱',t:'Посев рассады',d:'Томаты, перцы, баклажаны на рассаду'},{i:'🧪',t:'Проверка почвы',d:'Внести удобрения'}]},
+    {works:[{i:'🌱',t:'Пикировка рассады',d:'После 2-3 настоящих листьев'},{i:'🧹',t:'Уборка территории',d:'Убрать листву, мусор'},{i:'💧',t:'Запуск полива',d:'Проверить систему полива'}]},
+    {works:[{i:'🌿',t:'Высадка рассады',d:'Томаты в теплицу с середины месяца'},{i:'🌳',t:'Побелка деревьев',d:'Стволы от солнечных ожогов'},{i:'🤝',t:'Субботник',d:'Принять участие в общем субботнике'}]},
+    {works:[{i:'🌱',t:'Посев в грунт',d:'Огурцы, кабачки, морковь, свёкла'},{i:'💧',t:'Полив и прополка',d:'Регулярный уход'},{i:'🐛',t:'Защита от вредителей',d:'Профилактическая обработка'}]},
+    {works:[{i:'🌿',t:'Уход за садом',d:'Полив, подкормка, пасынкование'},{i:'🍓',t:'Сбор первых ягод',d:'Клубника, черешня'},{i:'🌾',t:'Покос травы',d:'Скашивание газона'}]},
+    {works:[{i:'🍅',t:'Сбор урожая',d:'Огурцы, томаты, кабачки'},{i:'💧',t:'Усиленный полив',d:'2 раза в день утром и вечером'},{i:'🌻',t:'Подкормка',d:'Плодоносящих растений'}]},
+    {works:[{i:'🍏',t:'Сбор яблок',d:'Ранние сорта'},{i:'🍯',t:'Заготовка мёда',d:'Откачка мёда'},{i:'🌱',t:'Посев сидератов',d:'На освободившихся грядках'}]},
+    {works:[{i:'🍎',t:'Сбор урожая',d:'Яблоки, груши, виноград'},{i:'🥫',t:'Консервация',d:'Соленья, варенья, компоты'},{i:'🌾',t:'Уборка ботвы',d:'Растительные остатки с грядок'}]},
+    {works:[{i:'🍂',t:'Подготовка к зиме',d:'Укрытие теплолюбивых растений'},{i:'💧',t:'Слив воды',d:'Из системы полива'},{i:'🍯',t:'Завершение заготовок',d:'Поздние культуры'}]},
+    {works:[{i:'🏠',t:'Утепление теплиц',d:'К зиме'},{i:'🌳',t:'Защита от грызунов',d:'Обвязать стволы'},{i:'📋',t:'Планы на сезон',d:'На следующий год'}]},
+    {works:[{i:'📋',t:'Планирование',d:'Бюджет и покупки'},{i:'🛒',t:'Заказ инвентаря',d:'Со скидками'},{i:'❄️',t:'Наблюдение',d:'За снежным покровом'}]}
+  ];
+  const sw = seasonalData[monthIdx];
+
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Погода · Бишкек</div>
+        <h1>Погода и сезонные работы</h1>
+        <p>Актуальная погода в Бишкеке и план работ на ${months[monthIdx]}</p>
+      </div>
+      <div class="weather-hero" id="weatherHero">
+        <div style="opacity:.8;font-size:13px">Загрузка погоды...</div>
+      </div>
+      <div class="seasonal-card">
+        <h3 style="font-family:var(--font-serif);font-size:20px;color:var(--forest);margin-bottom:6px">📅 Сезонные работы — ${months[monthIdx]}</h3>
+        <p style="color:var(--muted);font-size:13.5px">Что стоит сделать в саду в этом месяце</p>
+        <div class="seasonal-grid">
+          ${sw.works.map(w=>`<div class="seasonal-item"><div class="s-ico">${w.i}</div><div><h5>${w.t}</h5><p>${w.d}</p></div></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  loadWeather();
+}
+function weatherCodeInfo(code){
+  if (code === 0) return {ico:'☀️', txt:'Ясно'};
+  if (code <= 3) return {ico:'⛅', txt:'Малооблачно'};
+  if (code <= 48) return {ico:'☁️', txt:'Туман'};
+  if (code <= 57) return {ico:'🌧️', txt:'Морось'};
+  if (code <= 67) return {ico:'🌧️', txt:'Дождь'};
+  if (code <= 77) return {ico:'❄️', txt:'Снег'};
+  if (code <= 82) return {ico:'🌦️', txt:'Ливень'};
+  if (code <= 86) return {ico:'🌨️', txt:'Снегопад'};
+  if (code <= 99) return {ico:'⛈️', txt:'Гроза'};
+  return {ico:'🌤️', txt:'Погода'};
+}
+function loadWeather(){
+  const api = 'https://api.open-meteo.com/v1/forecast?latitude=42.8455&longitude=74.5780&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia/Bishkek&forecast_days=5';
+  fetch(api).then(r=>r.json()).then(data=>{
+    const cur = data.current;
+    const daily = data.daily;
+    const info = weatherCodeInfo(cur.weather_code);
+    const days = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+    $('#weatherHero').innerHTML = `
+      <div class="weather-main">
+        <div class="weather-icon-big">${info.ico}</div>
+        <div class="weather-info">
+          <h3>${info.txt} · Бишкек</h3>
+          <p>СНТ «Мой Сад», ул. Садовая</p>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div class="weather-temp">${Math.round(cur.temperature_2m)}°</div>
+          <div style="opacity:.8;font-size:13px">Ощущается ${Math.round(cur.apparent_temperature)}°</div>
+        </div>
+      </div>
+      <div class="weather-extra">
+        <span>💧 Влажность: ${cur.relative_humidity_2m}%</span>
+        <span>💨 Ветер: ${cur.wind_speed_10m} км/ч</span>
+      </div>
+      <div class="weather-forecast">
+        ${daily.time.map((t,i)=>{
+          const d = new Date(t);
+          const di = weatherCodeInfo(daily.weather_code[i]);
+          return `<div class="wf-day">
+            <div class="day-name">${days[d.getDay()]} · ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}</div>
+            <div class="day-icon">${di.ico}</div>
+            <div class="day-temp">${Math.round(daily.temperature_2m_max[i])}°</div>
+            <div class="day-temp-min">ночью ${Math.round(daily.temperature_2m_min[i])}°</div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }).catch(err => {
+    $('#weatherHero').innerHTML = `<div class="weather-main"><div class="weather-icon-big">🌤️</div><div class="weather-info"><h3>Бишкек</h3><p>Погода временно недоступна</p></div></div>`;
+  });
+}
+
+/* ==================== MARKETPLACE ==================== */
+function renderMarket(c){
+  const d = db();
+  const cats = [...new Set(d.market.map(m=>m.category))];
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Маркетплейс</div>
+        <h1>Объявления садоводов</h1>
+        <p>Продавайте и покупайте урожай, семена, инвентарь</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn" onclick="newMarketModal()">＋ Добавить объявление</button>
+        <select id="marketCat" onchange="renderMarketList()">
+          <option value="">Все категории</option>
+          ${cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}
+        </select>
+      </div>
+      <div id="marketList" class="market-grid"></div>
+    </div>
+  `;
+  renderMarketList();
+}
+function renderMarketList(){
+  const d = db();
+  const cat = $('#marketCat')?.value || '';
+  const list = cat ? d.market.filter(m=>m.category===cat) : d.market;
+  $('#marketList').innerHTML = list.map(m=>`
+    <div class="market-card">
+      <div class="market-img">
+        <img src="${m.photo}" alt="">
+        <span class="market-cat">${esc(m.category)}</span>
+      </div>
+      <div class="market-body">
+        <h4>${esc(m.title)}</h4>
+        <div class="m-desc">${esc(m.description)}</div>
+        <div class="m-price">${new Intl.NumberFormat('ru-RU').format(m.price)} ${esc(m.unit)}</div>
+        <div class="m-seller">👤 ${esc(m.sellerName)} · 📞 ${esc(m.phone)}</div>
+        <button class="btn sm" onclick="viewMarketItem('${m.id}')">Связаться</button>
+      </div>
+    </div>
+  `).join('') || '<div class="empty" style="grid-column:1/-1">Нет объявлений</div>';
+}
+function viewMarketItem(id){
+  const d = db();
+  const m = d.market.find(x=>x.id===id);
+  if (!m) return;
+  openModal(`
+    <h2>${esc(m.title)}</h2>
+    <img src="${m.photo}" style="width:100%;height:220px;object-fit:cover;border-radius:14px;margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)">
+      <div style="font-family:var(--font-serif);font-size:28px;font-weight:700;color:var(--forest)">${new Intl.NumberFormat('ru-RU').format(m.price)} ${esc(m.unit)}</div>
+      <span class="badge b-green">${esc(m.category)}</span>
+    </div>
+    <div style="line-height:1.75;font-size:14px;margin-bottom:16px">${esc(m.description)}</div>
+    <div style="background:var(--inner);padding:14px;border-radius:10px;line-height:1.9;font-size:14px">
+      <b>В наличии:</b> ${esc(m.quantity)}<br>
+      <b>Продавец:</b> ${esc(m.sellerName)}<br>
+      <b>Телефон:</b> <a href="tel:${m.phone}" style="color:var(--forest);font-weight:600">${esc(m.phone)}</a>
+    </div>
+    <div class="modal-actions">
+      <a class="btn outline" href="tel:${m.phone}">📞 Позвонить</a>
+      <button class="btn sec" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+}
+function newMarketModal(){
+  openModal(`
+    <h2>Новое объявление</h2>
+    <div class="field"><label>Название</label><input id="mkTitle"></div>
+    <div class="field"><label>Описание</label><textarea id="mkDesc" rows="3"></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>Цена</label><input id="mkPrice" type="number"></div>
+      <div class="field"><label>Единица</label><select id="mkUnit"><option>сом/кг</option><option>сом</option><option>сом/пакет</option><option>сом/л</option></select></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>Категория</label><select id="mkCat"><option>Урожай</option><option>Продукты</option><option>Семена</option><option>Инвентарь</option><option>Растения</option><option>Другое</option></select></div>
+      <div class="field"><label>Количество</label><input id="mkQty"></div>
+    </div>
+    <div class="field"><label>Фото (URL)</label><input id="mkPhoto"></div>
+    <div class="modal-actions">
+      <button class="btn sec" onclick="closeModal()">Отмена</button>
+      <button class="btn" onclick="createMarketItem()">Опубликовать</button>
+    </div>
+  `);
+}
+function createMarketItem(){
+  const d = db();
+  const title = $('#mkTitle').value.trim();
+  const desc = $('#mkDesc').value.trim();
+  const price = +$('#mkPrice').value;
+  if (!title || !desc || !price) { toast('Заполните поля'); return; }
+  d.market.unshift({id:uid('m'), title, description:desc, price, unit:$('#mkUnit').value, category:$('#mkCat').value, quantity:$('#mkQty').value||'1', sellerId:state.user.id, sellerName:state.user.name, phone:state.user.phone, photo: $('#mkPhoto').value.trim() || 'https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=500&q=80'});
+  saveDb(d); closeModal(); toast('✅ Опубликовано'); render();
+}
+
+/* ==================== FAQ ==================== */
+function renderFaq(c){
+  const d = db();
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header" style="text-align:center">
+        <div class="eyebrow">Частые вопросы</div>
+        <h1>FAQ</h1>
+        <p>Ответы на самые популярные вопросы</p>
+      </div>
+      <div class="faq-list">
+        ${d.faq.map((f,i)=>`
+          <div class="faq-item" onclick="toggleFaq(${i})">
+            <div class="faq-q"><span>${esc(f.q)}</span><span class="plus">+</span></div>
+            <div class="faq-a">${esc(f.a)}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="text-align:center;margin-top:32px">
+        <button class="btn" onclick="go('contacts')">📨 Задать свой вопрос</button>
+      </div>
+    </div>
+  `;
+}
+function toggleFaq(i){ document.querySelectorAll('.faq-item')[i].classList.toggle('open'); }
+
+/* ==================== GALLERY ==================== */
+function renderGallery(c){
+  const d = db();
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Галерея</div>
+        <h1>Фото нашего сада</h1>
+        <p>Красота СНТ «Мой Сад»</p>
+      </div>
+      <div class="gallery-grid">
+        ${d.gallery.map(g=>`
+          <div class="gallery-item" onclick="viewPhoto('${g.id}')">
+            <img src="${g.photo}" alt="">
+            <div class="g-cap">${esc(g.title)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+function viewPhoto(id){
+  const d = db();
+  const g = d.gallery.find(x=>x.id===id);
+  if (!g) return;
+  openModal(`
+    <img src="${g.photo}" style="width:100%;border-radius:14px;margin-bottom:14px">
+    <h2>${esc(g.title)}</h2>
+    <p style="color:var(--muted);font-size:13.5px">СНТ «Мой Сад» · Бишкек</p>
+    <div class="modal-actions"><button class="btn" onclick="closeModal()">Закрыть</button></div>
+  `);
+}
+
+/* ==================== DOCUMENTS ==================== */
+function renderDocuments(c){
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Документы</div>
+        <h1>Официальные документы</h1>
+        <p>Устав, протоколы, сметы и регламенты</p>
+      </div>
+      <div class="toolbar">
+        <select id="docCat" onchange="renderDocsList()">
+          <option value="">Все категории</option>
+          <option>Учредительные</option><option>Протоколы</option>
+          <option>Финансы</option><option>Договоры</option><option>Регламенты</option>
+        </select>
+        <button class="btn sec" onclick="downloadAllDocs()">📥 Скачать все документы</button>
+      </div>
+      <div id="docsList"></div>
+    </div>
+  `;
+  renderDocsList();
+}
+function renderDocsList(){
+  const d = db();
+  const cat = $('#docCat')?.value || '';
+  const list = cat ? d.documents.filter(x=>x.category===cat) : d.documents;
+  $('#docsList').innerHTML = list.map(doc=>`
+    <div class="doc-card">
+      <div class="doc-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div>
+      <div style="flex:1">
+        <div style="font-weight:700;color:var(--forest)">${esc(doc.title)}</div>
+        <div style="font-size:12px;color:var(--muted)">${doc.category} · ${doc.date} · ${doc.filename}</div>
+      </div>
+      <button class="btn sm" onclick="downloadDoc('${doc.id}')">📥 Скачать</button>
+      <button class="btn sm sec" onclick="previewDoc('${doc.id}')">👁 Читать</button>
+    </div>
+  `).join('') || '<div class="empty">Документов нет</div>';
+}
+function downloadDoc(id){
+  const d = db();
+  const doc = d.documents.find(x=>x.id===id);
+  if (!doc) return;
+  downloadFile(doc.filename, doc.content);
+}
+function previewDoc(id){
+  const d = db();
+  const doc = d.documents.find(x=>x.id===id);
+  if (!doc) return;
+  openModal(`
+    <h2>${esc(doc.title)}</h2>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px">${doc.category} · ${doc.date}</div>
+    <div style="background:var(--inner);border-radius:12px;padding:16px;max-height:400px;overflow-y:auto;font-family:monospace;font-size:12.5px;line-height:1.7;white-space:pre-wrap">${esc(doc.content)}</div>
+    <div class="modal-actions">
+      <button class="btn outline" onclick="downloadDoc('${doc.id}')">📥 Скачать .txt</button>
+      <button class="btn" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+}
+function downloadAllDocs(){
+  const d = db();
+  let all = 'СБОРНИК ДОКУМЕНТОВ СНТ «Мой Сад»\nДата: ' + new Date().toLocaleString('ru-RU') + '\nДокументов: ' + d.documents.length + '\n\n' + '='.repeat(60) + '\n\n';
+  d.documents.forEach((doc,i) => { all += `\n📄 ДОКУМЕНТ ${i+1}: ${doc.title}\n${'='.repeat(60)}\nКатегория: ${doc.category}\nДата: ${doc.date}\n\n${doc.content}\n\n`; });
+  all += `\n${'='.repeat(60)}\n\nАдминистратор: Ахмедов Даниель · @ahmed0vv99\n`;
+  downloadFile(`vse_dokumenty_${new Date().toISOString().slice(0,10)}.txt`, all);
+}
+
+/* ==================== VOTING ==================== */
+function renderVoting(c){
+  const d = db();
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Голосования</div>
+        <h1>Онлайн-голосования</h1>
+        <p>Принимайте участие в решениях товарищества</p>
+      </div>
+      ${d.votes.map(v=>{
+        const totalVotes = Object.keys(v.votes).length;
+        const hasVoted = state.user.id in v.votes;
+        const counts = v.options.map((_,i)=>Object.values(v.votes).filter(x=>x===i).length);
+        return `<div class="vote-card">
+          <div style="display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:12px">
+            <h3 style="margin:0;font-family:var(--font-serif);font-size:20px;color:var(--forest)">${esc(v.title)}</h3>
+            <span class="badge ${v.active?'b-green':'b-gray'}">${v.active?'● Активно':'○ Завершено'}</span>
+          </div>
+          <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:16px">${esc(v.description)}</p>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">🗳️ Голосов: <b style="color:var(--text)">${totalVotes}</b> · ⏰ до ${v.endsAt}</div>
+          ${v.options.map((opt,i)=>{
+            const pct = totalVotes ? Math.round(counts[i]/totalVotes*100) : 0;
+            return `<div style="margin-bottom:12px">
+              ${!hasVoted && v.active
+                ? `<label class="vote-opt"><input type="radio" name="vote_${v.id}" value="${i}"><span>${esc(opt)}</span></label>`
+                : `<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;font-weight:600">
+                     <span>${esc(opt)} ${v.votes[state.user.id]===i?'✓':''}</span><span>${counts[i]} (${pct}%)</span></div>
+                   <div class="vote-bar-bg"><div class="vote-bar" style="width:${pct}%"></div></div>`}
+            </div>`;
+          }).join('')}
+          ${!hasVoted && v.active?`<button class="btn sm" style="margin-top:8px" onclick="castVote('${v.id}')">Проголосовать</button>`:''}
+          ${hasVoted?`<div style="color:var(--forest);font-weight:700;font-size:13px;margin-top:8px">✅ Вы проголосовали</div>`:''}
+        </div>`;
+      }).join('') || '<div class="empty">Голосований нет</div>'}
+    </div>
+  `;
+}
+function castVote(voteId){
+  const sel = document.querySelector(`input[name="vote_${voteId}"]:checked`);
+  if (!sel) { toast('Выберите вариант'); return; }
+  const d = db();
+  const v = d.votes.find(x=>x.id===voteId);
+  v.votes[state.user.id] = +sel.value;
+  saveDb(d); toast('✅ Голос учтён'); render();
+}
+
+/* ==================== CONTACTS ==================== */
+function renderContacts(c){
+  const d = db();
+  const board = d.users.filter(u=>['board','admin'].includes(u.role));
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Контакты</div>
+        <h1>Свяжитесь с нами</h1>
+        <p>Мы всегда на связи</p>
+      </div>
+      <div class="contact-grid" style="margin-bottom:28px">
+        <a class="contact-card" href="tel:+996555000000">
+          <div class="contact-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg></div>
+          <h4>Телефон</h4>
+          <p>+996 555 000-000<br>Ахмедов Даниель</p>
+        </a>
+        <a class="contact-card" href="mailto:ahmedov@moysad.kg">
+          <div class="contact-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg></div>
+          <h4>Email</h4>
+          <p>ahmedov@moysad.kg<br>board@moysad.kg</p>
+        </a>
+        <a class="contact-card ig" href="https://instagram.com/ahmed0vv99" target="_blank">
+          <div class="contact-ico">${IG_ICON}</div>
+          <h4>Instagram</h4>
+          <p>@ahmed0vv99<br>Следите за новостями</p>
+        </a>
+        <a class="contact-card tg" href="https://t.me/ahmed0vv99" target="_blank">
+          <div class="contact-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+          <h4>Telegram</h4>
+          <p>@ahmed0vv99<br>Быстрые ответы</p>
+        </a>
+        <a class="contact-card" href="https://www.google.com/maps?q=Бишкек" target="_blank">
+          <div class="contact-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <h4>Адрес</h4>
+          <p>г. Бишкек<br>СНТ «Мой Сад», ул. Садовая</p>
+        </a>
+        <div class="contact-card">
+          <div class="contact-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:22px;height:22px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <h4>Режим работы</h4>
+          <p>Пн–Пт: 9:00 – 18:00<br>Сб: 10:00 – 15:00</p>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <h3>${IG_ICON} В Instagram</h3>
+        ${board.map(u=>`
+          <a class="social-row" href="https://instagram.com/${u.instagram}" target="_blank">
+            <div class="gn-avatar" style="width:40px;height:40px">${u.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
+            <div style="flex:1">
+              <div style="font-weight:700;font-size:14px;color:var(--forest)">${esc(u.name)} <span style="font-size:11px;color:var(--muted);font-weight:500">· ${ROLE_NAMES[u.role]}</span></div>
+              <div style="font-size:12.5px;color:#e1306c;font-weight:600">${IG_ICON} @${u.instagram}</div>
+            </div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px;color:var(--muted)"><path d="M9 18l6-6-6-6"/></svg>
+          </a>
+        `).join('')}
+      </div>
+      <div class="card">
+        <h3>📨 Оставить обращение</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin-bottom:16px">Напишите нам — свяжемся в ближайшее время</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+          <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Имя</label><input id="cbName" value="${esc(state.user.name)}"></div>
+          <div><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Телефон</label><input id="cbPhone" value="${esc(state.user.phone)}"></div>
+        </div>
+        <div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Тема</label><input id="cbSubject"></div>
+        <div style="margin-bottom:12px"><label style="font-size:12px;font-weight:600;display:block;margin-bottom:5px">Сообщение</label><textarea id="cbMsg" rows="4"></textarea></div>
+        <button class="btn" onclick="submitContactForm()">📨 Отправить</button>
+      </div>
+    </div>
+  `;
+}
+function submitContactForm(){
+  const name = $('#cbName').value.trim();
+  const phone = $('#cbPhone').value.trim();
+  const subject = $('#cbSubject').value.trim();
+  const msg = $('#cbMsg').value.trim();
+  if (!name || !phone || !subject || !msg) { toast('Заполните все поля'); return; }
+  const d = db();
+  d.requests.push({id:uid('r'), plotId:null, userId:null, guestName:name, guestPhone:phone, guestSource:'Форма на сайте', title:subject, description:msg, status:'incoming', priority:'med', createdAt:new Date().toISOString().slice(0,10), assignedTo:''});
+  saveDb(d);
+  $('#cbSubject').value = ''; $('#cbMsg').value = '';
+  toast('✅ Обращение отправлено!');
+  renderNav();
+}
+
+/* ==================== ADMIN (WITH SURVEYS & METHODS) ==================== */
+function renderAdmin(c){
+  const d = db();
+  const surveys = d.surveys || [];
+  const ratings = surveys.map(s => s.answers.s1).filter(x => typeof x === 'number');
+  const avgRating = ratings.length ? (ratings.reduce((s,x)=>s+x,0) / ratings.length).toFixed(1) : '—';
+  const ratingDist = [5,4,3,2,1].map(n => ({n, cnt: ratings.filter(x=>x===n).length}));
+  const maxDist = Math.max(...ratingDist.map(r=>r.cnt), 1);
+
+  // подсчёт оплат по способам
+  const methodCounts = {};
+  d.payments.forEach(p => { methodCounts[p.method] = (methodCounts[p.method]||0) + 1; });
+  const methodArr = Object.entries(methodCounts).sort((a,b)=>b[1]-a[1]);
+
+  // источник "Откуда узнали"
+  const sourceCounts = {};
+  surveys.forEach(s => { if (s.answers.s2) sourceCounts[s.answers.s2] = (sourceCounts[s.answers.s2]||0) + 1; });
+
+  c.innerHTML = `
+    <div class="page-wrap">
+      <div class="page-header">
+        <div class="eyebrow">Система</div>
+        <h1>Админ-панель</h1>
+        <p>Управление · Ахмедов Даниель (@ahmed0vv99)</p>
+      </div>
+      <div class="grid-4" style="margin-bottom:24px">
+        ${statBox('Пользователей', d.users.length, 'Зарегистрировано')}
+        ${statBox('Участков', d.plots.length, 'В реестре')}
+        ${statBox('Опросов', surveys.length, 'Пройдено')}
+        ${statBox('Средняя оценка', avgRating + '★', 'Удобство оплаты')}
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <h3>⭐ Результаты опросов</h3>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Оценка удобства оплаты (опрос при каждой оплате)</p>
+          ${ratings.length?`
+            <div style="display:flex;align-items:center;gap:24px;margin-bottom:16px">
+              <div style="text-align:center">
+                <div style="font-family:var(--font-serif);font-size:42px;font-weight:700;color:var(--forest);line-height:1">${avgRating}</div>
+                <div style="font-size:12px;color:var(--muted)">из 5.0</div>
+              </div>
+              <div style="flex:1">
+                ${ratingDist.map(r=>`
+                  <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                    <span style="font-size:12px;width:30px;font-weight:600">${r.n}★</span>
+                    <div style="flex:1;height:8px;background:var(--inner);border-radius:4px;overflow:hidden">
+                      <div style="height:100%;width:${(r.cnt/maxDist)*100}%;background:var(--forest);border-radius:4px;transition:.3s"></div>
+                    </div>
+                    <span style="font-size:12px;color:var(--muted);width:24px">${r.cnt}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `:'<div class="empty" style="padding:20px">Опросов пока нет</div>'}
+          ${Object.keys(sourceCounts).length?`
+            <h4 style="font-size:13px;font-weight:700;color:var(--forest);margin-top:14px;margin-bottom:8px">Откуда узнали о СНТ:</h4>
+            ${Object.entries(sourceCounts).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:13px"><span>${esc(k)}</span><b>${v}</b></div>`).join('')}
+          `:''}
+        </div>
+
+        <div class="card">
+          <h3>💳 Способы оплаты</h3>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:14px">Статистика по платежам</p>
+          ${methodArr.length?methodArr.map(([m,cnt])=>`
+            <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--inner);border-radius:8px;margin-bottom:6px;font-size:13.5px">
+              <span style="font-weight:600">${esc(m)}</span>
+              <span><b style="color:var(--forest)">${cnt}</b> платеж${cnt===1?'':cnt<5?'а':cn===5?'ей':''}</span>
+            </div>
+          `).join(''):'<div class="empty" style="padding:20px">Платежей пока нет</div>'}
+          <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)">
+            <h4 style="font-size:13px;font-weight:700;color:var(--forest);margin-bottom:10px">Доступные способы:</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${(d.paymentMethods||[]).map(m=>`<span class="badge b-green">${m.icon} ${esc(m.name)}</span>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <h3>📋 Все ответы опросов</h3>
+        ${surveys.length?`<div class="table-wrap"><table>
+          <thead><tr><th>Дата</th><th>Садовод</th><th>Оценка</th><th>Источник</th><th>Комментарий</th></tr></thead>
+          <tbody>${surveys.map(s=>`<tr>
+            <td>${s.date}</td>
+            <td><b>${esc(s.userName)}</b></td>
+            <td>${'★'.repeat(s.answers.s1||0)}${'☆'.repeat(5-(s.answers.s1||0))} <b>${s.answers.s1||0}</b></td>
+            <td>${esc(s.answers.s2||'—')}</td>
+            <td style="color:var(--muted);font-size:13px">${esc(s.answers.s3||'—')}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>`:'<div class="empty">Ответов пока нет</div>'}
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <h3>👥 Пользователи системы</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Участок</th><th>Телефон</th><th>Instagram</th></tr></thead>
+          <tbody>${d.users.map(u=>{
+            const p = d.plots.find(x=>x.id===u.plotId);
+            return `<tr>
+              <td><b>${esc(u.name)}</b></td>
+              <td>${esc(u.login)}</td>
+              <td><span class="badge b-blue">${ROLE_NAMES[u.role]}</span></td>
+              <td>${p?'№'+p.number:'—'}</td>
+              <td>${esc(u.phone)}</td>
+              <td>${u.instagram?`<a href="https://instagram.com/${u.instagram}" target="_blank" style="color:#e1306c;font-weight:600;text-decoration:none">@${u.instagram}</a>`:'—'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ Системные действия</h3>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn sec" onclick="exportData()">📥 Экспорт JSON</button>
+          <button class="btn sec" onclick="downloadFinanceCSV()">📊 Финансы CSV</button>
+          <button class="btn sec" onclick="downloadSurveysCSV()">📋 Опросы CSV</button>
+          <button class="btn sec" onclick="downloadAllDocs()">📄 Все документы</button>
+          <button class="btn danger" onclick="resetDemo()">🔄 Сброс</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+function downloadSurveysCSV(){
+  const d = db();
+  let csv = '\uFEFF';
+  csv += 'Дата,Садовод,Оценка,Источник,Комментарий\n';
+  (d.surveys||[]).forEach(s => {
+    csv += `${s.date},"${s.userName}",${s.answers.s1||''},"${s.answers.s2||''}","${(s.answers.s3||'').replace(/"/g,'""')}"\n`;
+  });
+  downloadFile(`surveys_${new Date().toISOString().slice(0,10)}.csv`, csv, 'text/csv');
+}
+function exportData(){
+  const data = JSON.stringify(db(), null, 2);
+  downloadFile(`moysad_export_${new Date().toISOString().slice(0,10)}.json`, data, 'application/json');
+}
+function resetDemo(){
+  if (!confirm('Сбросить все данные?')) return;
+  localStorage.removeItem('moysad');
+  localStorage.removeItem('moysad_v');
+  location.reload();
+}
+
+/* ==================== MODAL ==================== */
+function openModal(html){ $('#modal').innerHTML = html; $('#modalBg').classList.add('show'); }
+function closeModal(){ $('#modalBg').classList.remove('show'); }
+$('#modalBg').addEventListener('click', e => { if (e.target.id==='modalBg') closeModal(); });
+
+/* ==================== INIT ==================== */
+(function init(){
+  seed();
+  const sid = localStorage.getItem('moysad_session');
+  if (sid) {
+    const d = db();
+    const u = d.users.find(x=>x.id===sid);
+    if (u) { state.user = u; showApp(); return; }
+  }
+  $('#login').style.display = 'flex';
+})();
+$('#loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>
